@@ -1,0 +1,42 @@
+{# ภาพประกอบตัวละครที่วาดเองด้วย SVG #}
+{% macro player() -%}
+<svg viewBox="0 0 120 150" role="img" aria-label="นักอ่านผู้กล้า">
+  <ellipse cx="60" cy="142" rx="34" ry="6" fill="#000" opacity=".15"/>
+  <path d="M30 134c-2-34 8-58 30-58s32 24 30 58z" fill="#1f9d6b"/>
+  <path d="M60 76c-8 10-10 36-8 58h16c2-22 0-48-8-58z" fill="#0b5a42"/>
+  <rect x="78" y="92" width="26" height="34" rx="4" fill="#d9577b" transform="rotate(12 90 108)"/>
+  <rect x="82" y="96" width="4" height="26" fill="#fff" opacity=".7" transform="rotate(12 90 108)"/>
+  <circle cx="60" cy="56" r="22" fill="#ffd9b3"/>
+  <path d="M34 50c2-22 14-34 28-34 14 0 24 12 26 34-10-8-18-10-27-10s-18 2-27 10z" fill="#f6b93b"/>
+  <path d="M48 20L62 -2l8 22z" fill="#f6b93b"/>
+  <rect x="34" y="46" width="54" height="7" rx="3" fill="#b97a05"/>
+  <circle cx="52" cy="60" r="3" fill="#0d2a21"/><circle cx="70" cy="60" r="3" fill="#0d2a21"/>
+  <path d="M52 70c5 5 13 5 18 0" stroke="#0d2a21" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <circle cx="46" cy="67" r="4" fill="#ff9a8b" opacity=".6"/><circle cx="76" cy="67" r="4" fill="#ff9a8b" opacity=".6"/>
+</svg>
+{%- endmacro %}
+
+{% macro slime() -%}
+<svg viewBox="0 0 150 120" role="img" aria-label="บุ๊กเวิร์ม">
+  <ellipse cx="75" cy="112" rx="50" ry="7" fill="#000" opacity=".15"/>
+  <path d="M18 104c-6-40 10-78 57-78s63 38 57 78z" fill="#8fe388" stroke="#2e8b57" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M38 52c6-14 18-20 32-20" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".55"/>
+  <circle cx="55" cy="68" r="14" fill="#fff" stroke="#0d2a21" stroke-width="3"/><circle cx="97" cy="68" r="14" fill="#fff" stroke="#0d2a21" stroke-width="3"/>
+  <path d="M69 68h14" stroke="#0d2a21" stroke-width="3"/>
+  <circle cx="58" cy="69" r="5" fill="#0d2a21"/><circle cx="94" cy="69" r="5" fill="#0d2a21"/>
+  <path d="M62 92c8 7 20 7 28 0" stroke="#0d2a21" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <g transform="translate(46 4)"><path d="M0 14l30-12 30 12-30 12z" fill="#f6b93b" stroke="#b97a05" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 22v10c10 6 26 6 36 0V22" fill="#b97a05"/></g>
+</svg>
+{%- endmacro %}
+
+{% macro tower() -%}
+<svg viewBox="0 0 160 170" role="img" aria-label="หอสมุด">
+  <ellipse cx="80" cy="162" rx="62" ry="7" fill="#000" opacity=".15"/>
+  <rect x="34" y="70" width="92" height="92" rx="6" fill="#0b5a42"/>
+  <path d="M24 74L80 22l56 52z" fill="#073f2f"/>
+  <circle cx="80" cy="56" r="9" fill="#f6b93b"/>
+  <g fill="#f6b93b"><rect x="46" y="86" width="14" height="26" rx="7"/><rect x="100" y="86" width="14" height="26" rx="7"/></g>
+  <path d="M66 162v-34a14 14 0 0 1 28 0v34z" fill="#f6b93b"/>
+  <rect x="44" y="120" width="72" height="5" fill="#0d2a21" opacity=".25"/>
+</svg>
+{%- endmacro %}

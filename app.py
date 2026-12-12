@@ -8,6 +8,7 @@ IT234 Introduction to Database  |  Flask + SQLite
     python app.py          # เปิด http://127.0.0.1:5000
 """
 import os
+import random
 import sqlite3
 from datetime import date, timedelta
 
@@ -140,6 +141,7 @@ def index():
         SELECT (SELECT COUNT(*) FROM books)                                         AS titles,
                (SELECT COALESCE(SUM(total_copies), 0) FROM books)                   AS copies,
                (SELECT COUNT(*) FROM members WHERE status = 'active')               AS members,
+               (SELECT COUNT(*) FROM loans)                                         AS total_loans,
                (SELECT COUNT(*) FROM loans WHERE return_date IS NULL)               AS borrowed,
                (SELECT COUNT(*) FROM loans WHERE return_date IS NULL AND due_date < ?) AS overdue
     """, (t,), one=True)
@@ -183,8 +185,23 @@ def index():
     overdue = query(LOAN_SELECT + " WHERE l.return_date IS NULL AND l.due_date < :today"
                     " ORDER BY l.due_date LIMIT 5", {"today": t})
     max_loans = max([z["loans"] for z in zones] + [1])
+
+    # มินิเกมหน้าแรก: สุ่มหนังสือ 1 เล่ม (JOIN authors) แล้วสุ่มผู้แต่งอื่นอีก 3 คนมาเป็นตัวลวง
+    pick = query("""
+        SELECT b.title, b.available_copies, b.total_copies, a.author_id, a.name
+        FROM books b JOIN authors a ON a.author_id = b.author_id
+        ORDER BY RANDOM() LIMIT 1""", one=True)
+    quiz = None
+    if pick:
+        others = query("SELECT name FROM authors WHERE author_id != ? ORDER BY RANDOM() LIMIT 3",
+                       (pick["author_id"],))
+        options = [o["name"] for o in others] + [pick["name"]]
+        random.shuffle(options)
+        quiz = {"title": pick["title"], "options": options, "answer": options.index(pick["name"]),
+                "avail": pick["available_copies"], "total": pick["total_copies"]}
     return render_template("index.html", stats=stats, zones=zones, top_books=top_books,
-                           readers=readers, recent=recent, overdue=overdue, max_loans=max_loans)
+                           readers=readers, recent=recent, overdue=overdue, max_loans=max_loans,
+                           quiz=quiz)
 
 
 # =====================================================================
