@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status, delete_form %}
+{% block title %}สมาชิก{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap">
+  <h1 style="font-size:2.3rem">สมาชิกห้องสมุด</h1>
+  <p>เลเวลคำนวณจากจำนวนครั้งที่ยืม ทุกการยืมได้ 50 XP</p>
+</div></section>
+<div class="wrap page-body">
+  <form class="toolbar" method="get">
+    <input type="search" name="q" value="{{ q }}" placeholder="ค้นหาชื่อ รหัสนักศึกษา หรือคณะ" aria-label="ค้นหา">
+    <button class="btn btn-green btn-sm" type="submit">ค้นหา</button>
+    <a class="btn btn-gold btn-sm" href="{{ url_for('member_new') }}">เพิ่มสมาชิก</a>
+  </form>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>เลเวล</th><th>รหัสนักศึกษา</th><th>ชื่อ-นามสกุล</th><th>คณะ</th><th>ติดต่อ</th><th>กำลังยืม</th><th>สถานะ</th><th></th></tr></thead>
+      <tbody>
+      {% for m in members %}
+        {% set lv = level_info(m.reads) %}
+        <tr>
+          <td><span class="lvl sm">{{ lv.level }}</span></td>
+          <td>{{ m.student_code }}</td>
+          <td><a href="{{ url_for('member_detail', member_id=m.member_id) }}"><b>{{ m.full_name }}</b></a><span class="sub">{{ lv.title }}, ยืมแล้ว {{ m.reads }} ครั้ง</span></td>
+          <td>{{ m.faculty }}</td>
+          <td>{{ m.email or 'ไม่ระบุอีเมล' }}<span class="sub">{{ m.phone or 'ไม่ระบุเบอร์' }}</span></td>
+          <td>{{ m.holding or 0 }} เล่ม</td>
+          <td>{{ status(m.status) }}</td>
+          <td><div class="actions-cell">
+            <a class="btn btn-soft btn-sm" href="{{ url_for('member_edit', member_id=m.member_id) }}">แก้ไข</a>
+            {{ delete_form(url_for('member_delete', member_id=m.member_id), m.full_name) }}
+          </div></td>
+        </tr>
+      {% else %}<tr><td colspan="8" class="empty">ไม่พบสมาชิก</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status, cover %}
+{% block title %}{{ member.full_name }}{% endblock %}
+{% block content %}
+{% set lv = level_info(history | length) %}
+<section class="page-head"><div class="wrap">
+  <div class="profile">
+    <span class="lvl" style="min-width:76px;height:76px;font-size:1.9rem">{{ lv.level }}</span>
+    <div>
+      <h1 style="font-size:2.1rem">{{ member.full_name }}</h1>
+      <p>{{ lv.title }}, คณะ{{ member.faculty }}, รหัส {{ member.student_code }}</p>
+      <div class="xp" aria-label="XP"><i style="--w:{{ [lv.xp % 100 if lv.xp % 100 else 8, 100] | min }}%"></i></div>
+    </div>
+    <a class="btn btn-gold btn-sm" style="margin-left:auto" href="{{ url_for('loan_new', member_id=member.member_id) }}">ยืมหนังสือให้สมาชิกคนนี้</a>
+  </div>
+</div></section>
+<div class="wrap page-body">
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>หนังสือ</th><th>วันที่ยืม</th><th>ครบกำหนด</th><th>วันที่คืน</th><th>ค่าปรับ</th><th>สถานะ</th></tr></thead>
+      <tbody>
+      {% for l in history %}
+        <tr>
+          <td>{{ l.title }}<span class="sub">{{ l.author_name }}</span></td>
+          <td>{{ l.loan_date | thdate }}</td><td>{{ l.due_date | thdate }}</td><td>{{ l.return_date | thdate }}</td>
+          <td>{{ l.fine_amount }} บาท</td><td>{{ status(l.status) }}</td>
+        </tr>
+      {% else %}<tr><td colspan="6" class="empty">ยังไม่เคยยืมหนังสือ เริ่มภารกิจแรกได้เลย</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p style="margin-top:16px"><a class="btn btn-soft btn-sm" href="{{ url_for('members') }}">กลับไปรายชื่อสมาชิก</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ 'เพิ่ม' if mode == 'new' else 'แก้ไข' }}{{ cfg.title }}{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap">
+  <h1 style="font-size:2.3rem">{{ 'เพิ่ม' if mode == 'new' else 'แก้ไข' }}{{ cfg.title }}</h1>
+  <p>ช่องที่มีเครื่องหมาย * ต้องกรอก (NOT NULL) ส่วนช่องอื่นเว้นว่างได้</p>
+</div></section>
+<div class="wrap page-body">
+  <form class="form-card" method="post">
+    <div class="form-grid">
+      {% for key, label, kind, req in cfg.fields %}
+      <div class="{{ 'full' if kind == 'textarea' }}">
+        <label for="{{ key }}">{{ label }}{% if req %} <span class="req">*</span>{% endif %}</label>
+        {% if kind == 'textarea' %}<textarea id="{{ key }}" name="{{ key }}" rows="3">{{ row[key] or '' }}</textarea>
+        {% else %}<input id="{{ key }}" name="{{ key }}" type="{{ kind }}" value="{{ row[key] if row[key] is not none else '' }}" {{ 'required' if req }}>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-green" type="submit">บันทึก</button>
+      <a class="btn btn-soft" href="{{ url_for('simple_list', table=table) }}">ยกเลิก</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

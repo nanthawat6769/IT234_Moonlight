@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}บันทึกการยืม{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap">
+  <h1 style="font-size:2.3rem">บันทึกการยืมหนังสือ</h1>
+  <p>เลือกหนังสือที่ยังมีเล่มว่าง และสมาชิกที่ใช้งานปกติ ระบบจะลดจำนวนเล่มว่างให้อัตโนมัติ</p>
+</div></section>
+<div class="wrap page-body">
+  <form class="form-card" method="post">
+    <div class="form-grid">
+      <div class="full"><label for="book_id">หนังสือ <span class="req">*</span></label>
+        <select id="book_id" name="book_id" required>
+          <option value="">เลือกหนังสือ</option>
+          {% for b in books %}<option value="{{ b.book_id }}" {{ 'selected' if form.book_id == b.book_id }}>{{ b.title }} ({{ b.author_name }}) เหลือ {{ b.available_copies }} เล่ม</option>{% endfor %}
+        </select></div>
+      <div class="full"><label for="member_id">สมาชิก <span class="req">*</span></label>
+        <select id="member_id" name="member_id" required>
+          <option value="">เลือกสมาชิก</option>
+          {% for m in members %}<option value="{{ m.member_id }}" {{ 'selected' if form.member_id == m.member_id }}>{{ m.student_code }} {{ m.full_name }}</option>{% endfor %}
+        </select></div>
+      <div><label for="due_date">วันครบกำหนดคืน <span class="req">*</span></label>
+        <input id="due_date" name="due_date" type="date" required value="{{ form.due_date }}"><div class="hint">ค่าเริ่มต้น {{ LOAN_DAYS }} วันนับจากวันนี้</div></div>
+      <div><label for="note">หมายเหตุ</label>
+        <input id="note" name="note" value="{{ form.note }}" placeholder="ไม่บังคับ"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-green" type="submit">ยืนยันการยืม</button>
+      <a class="btn btn-soft" href="{{ url_for('loans') }}">ยกเลิก</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

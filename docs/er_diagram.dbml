@@ -1,0 +1,46 @@
+// วางโค้ดนี้ที่ https://dbdiagram.io/d เพื่อสร้าง ER Diagram แบบออนไลน์
+Table categories {
+  category_id integer [pk, increment]
+  name text [not null, unique]
+  zone_name text [not null]
+  description text
+  color text [not null, default: '#0b5a42']
+}
+Table authors {
+  author_id integer [pk, increment]
+  name text [not null, unique]
+  country text [not null]
+  birth_year integer
+  bio text
+}
+Table books {
+  book_id integer [pk, increment]
+  isbn text [not null, unique]
+  title text [not null]
+  author_id integer [not null, ref: > authors.author_id]
+  category_id integer [not null, ref: > categories.category_id]
+  publish_year integer
+  total_copies integer [not null, default: 1]
+  available_copies integer [not null, default: 1]
+  shelf_code text
+}
+Table members {
+  member_id integer [pk, increment]
+  student_code text [not null, unique]
+  full_name text [not null]
+  faculty text [not null]
+  email text [unique]
+  phone text
+  joined_date text [not null]
+  status text [not null, default: 'active']
+}
+Table loans {
+  loan_id integer [pk, increment]
+  book_id integer [not null, ref: > books.book_id]
+  member_id integer [not null, ref: > members.member_id]
+  loan_date text [not null]
+  due_date text [not null]
+  return_date text
+  fine_amount integer [not null, default: 0]
+  note text
+}

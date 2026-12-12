@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ 'เพิ่มสมาชิก' if mode == 'new' else 'แก้ไขสมาชิก' }}{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap">
+  <h1 style="font-size:2.3rem">{{ 'ต้อนรับสมาชิกใหม่' if mode == 'new' else 'แก้ไขข้อมูลสมาชิก' }}</h1>
+  <p>รหัสนักศึกษาและอีเมลต้องไม่ซ้ำกับสมาชิกคนอื่น</p>
+</div></section>
+<div class="wrap page-body">
+  <form class="form-card" method="post">
+    <div class="form-grid">
+      <div><label for="student_code">รหัสนักศึกษา <span class="req">*</span></label>
+        <input id="student_code" name="student_code" required value="{{ member.student_code or '' }}"></div>
+      <div><label for="faculty">คณะ <span class="req">*</span></label>
+        <input id="faculty" name="faculty" required list="faculties" value="{{ member.faculty or '' }}">
+        <datalist id="faculties"><option>เทคโนโลยีสารสนเทศ</option><option>บริหารธุรกิจ</option><option>วิศวกรรมศาสตร์</option><option>ศิลปศาสตร์</option><option>วิทยาศาสตร์</option></datalist></div>
+      <div class="full"><label for="full_name">ชื่อ-นามสกุล <span class="req">*</span></label>
+        <input id="full_name" name="full_name" required value="{{ member.full_name or '' }}"></div>
+      <div><label for="email">อีเมล</label>
+        <input id="email" name="email" type="email" value="{{ member.email or '' }}"><div class="hint">เว้นว่างได้</div></div>
+      <div><label for="phone">เบอร์โทร</label>
+        <input id="phone" name="phone" value="{{ member.phone or '' }}"><div class="hint">เว้นว่างได้</div></div>
+      <div><label for="status">สถานะ</label>
+        <select id="status" name="status">
+          <option value="active" {{ 'selected' if member.status == 'active' }}>ใช้งานปกติ</option>
+          <option value="suspended" {{ 'selected' if member.status == 'suspended' }}>ระงับสิทธิ์</option>
+        </select></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-green" type="submit">บันทึก</button>
+      <a class="btn btn-soft" href="{{ url_for('members') }}">ยกเลิก</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

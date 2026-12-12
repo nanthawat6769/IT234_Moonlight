@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import delete_form %}
+{% block title %}{{ cfg.title }}{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap">
+  <h1 style="font-size:2.3rem">{{ 'ผู้แต่ง' if table == 'authors' else 'ดินแดนและหมวดหมู่หนังสือ' }}</h1>
+  <p>{{ 'ผู้แต่งหนึ่งคนมีหนังสือได้หลายเล่ม (1 ต่อ หลาย)' if table == 'authors' else 'หมวดหมู่หนึ่งมีหนังสือได้หลายเล่ม และสีของหมวดจะเป็นสีปกหนังสือ' }}</p>
+</div></section>
+<div class="wrap page-body">
+  <div class="toolbar" style="justify-content:flex-end"><a class="btn btn-gold btn-sm" href="{{ url_for('simple_new', table=table) }}">เพิ่ม{{ cfg.title }}</a></div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr>
+        {% if table == 'categories' %}<th>สี</th><th>หมวดหมู่</th><th>ดินแดน</th><th>คำอธิบาย</th>
+        {% else %}<th>ชื่อผู้แต่ง</th><th>ประเทศ</th><th>ปีเกิด</th><th>ประวัติย่อ</th>{% endif %}
+        <th>จำนวนหนังสือ</th><th></th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          {% if table == 'categories' %}
+            <td><span class="chip zone" style="--zc:{{ r.color }}">&nbsp;&nbsp;&nbsp;</span></td>
+            <td><b>{{ r.name }}</b></td><td>{{ r.zone_name }}</td><td>{{ r.description or '-' }}</td>
+          {% else %}
+            <td><b>{{ r.name }}</b></td><td>{{ r.country }}</td><td>{{ r.birth_year or 'ไม่ทราบ' }}</td><td>{{ r.bio or '-' }}</td>
+          {% endif %}
+          <td>{{ r.n }} เล่ม</td>
+          <td><div class="actions-cell">
+            <a class="btn btn-soft btn-sm" href="{{ url_for('simple_edit', table=table, item_id=r[cfg.pk]) }}">แก้ไข</a>
+            {{ delete_form(url_for('simple_delete', table=table, item_id=r[cfg.pk]), r.name) }}
+          </div></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

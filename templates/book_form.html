@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ 'เพิ่มหนังสือ' if mode == 'new' else 'แก้ไขหนังสือ' }}{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap">
+  <h1 style="font-size:2.3rem">{{ 'เพิ่มหนังสือเล่มใหม่' if mode == 'new' else 'แก้ไขข้อมูลหนังสือ' }}</h1>
+  <p>ผู้แต่งและหมวดหมู่ต้องเลือกจากรายการที่มีอยู่ เพื่อให้ข้อมูลเชื่อมกันผ่าน Foreign Key</p>
+</div></section>
+<div class="wrap page-body">
+  <form class="form-card" method="post">
+    <div class="form-grid">
+      <div class="full"><label for="title">ชื่อหนังสือ <span class="req">*</span></label>
+        <input id="title" name="title" required value="{{ book.title or '' }}"></div>
+      <div><label for="isbn">ISBN <span class="req">*</span></label>
+        <input id="isbn" name="isbn" required value="{{ book.isbn or '' }}" placeholder="978-616-00000-0">
+        <div class="hint">ต้องไม่ซ้ำกับเล่มอื่น (UNIQUE)</div></div>
+      <div><label for="publish_year">ปีที่พิมพ์ (ค.ศ.)</label>
+        <input id="publish_year" name="publish_year" type="number" min="1400" max="2100" value="{{ book.publish_year or '' }}"></div>
+      <div><label for="author_id">ผู้แต่ง <span class="req">*</span></label>
+        <select id="author_id" name="author_id" required>
+          <option value="">เลือกผู้แต่ง</option>
+          {% for a in authors %}<option value="{{ a.author_id }}" {{ 'selected' if book.author_id == a.author_id }}>{{ a.name }}</option>{% endfor %}
+        </select></div>
+      <div><label for="category_id">หมวดหมู่ <span class="req">*</span></label>
+        <select id="category_id" name="category_id" required>
+          <option value="">เลือกหมวดหมู่</option>
+          {% for c in categories %}<option value="{{ c.category_id }}" {{ 'selected' if book.category_id == c.category_id }}>{{ c.name }} ({{ c.zone_name }})</option>{% endfor %}
+        </select></div>
+      <div><label for="total_copies">จำนวนเล่มทั้งหมด <span class="req">*</span></label>
+        <input id="total_copies" name="total_copies" type="number" min="1" required value="{{ book.total_copies }}">
+        {% if mode == 'edit' %}<div class="hint">ตอนนี้มี {{ active }} เล่มที่กำลังถูกยืม ระบบจะคำนวณเล่มว่างให้เอง</div>{% endif %}</div>
+      <div><label for="shelf_code">รหัสชั้นวาง</label>
+        <input id="shelf_code" name="shelf_code" value="{{ book.shelf_code or '' }}" placeholder="เช่น F-01">
+        <div class="hint">เว้นว่างได้ (เก็บเป็น NULL)</div></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-green" type="submit">บันทึก</button>
+      <a class="btn btn-soft" href="{{ url_for('books') }}">ยกเลิก</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

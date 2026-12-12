@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import hp, cover, delete_form %}
+{% block title %}หนังสือ{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap">
+  <h1 style="font-size:2.3rem">คลังหนังสือ</h1>
+  <p>ค้นหาหนังสือจากชื่อ ผู้แต่ง หรือ ISBN แถบ HP บอกจำนวนเล่มที่ยังว่างให้ยืม</p>
+</div></section>
+
+<div class="wrap page-body">
+  <form class="toolbar" method="get">
+    <input type="search" name="q" value="{{ q }}" placeholder="ค้นหาชื่อหนังสือ ผู้แต่ง หรือ ISBN" aria-label="ค้นหา">
+    <select name="category" aria-label="หมวดหมู่">
+      <option value="">ทุกดินแดน</option>
+      {% for c in categories %}<option value="{{ c.category_id }}" {{ 'selected' if cat == c.category_id }}>{{ c.zone_name }} ({{ c.name }})</option>{% endfor %}
+    </select>
+    <label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:400;font-family:var(--f-body)"><input type="checkbox" name="free" value="1" style="width:auto" {{ 'checked' if only_free }}> เฉพาะเล่มที่ว่าง</label>
+    <button class="btn btn-green btn-sm" type="submit">ค้นหา</button>
+    <a class="btn btn-gold btn-sm" href="{{ url_for('book_new') }}">เพิ่มหนังสือ</a>
+  </form>
+
+  {% if books %}
+  <div class="books">
+    {% for b in books %}
+    <article class="book">
+      {{ cover(b.title, b.color, 'big') }}
+      <div>
+        <span class="chip zone" style="--zc:{{ b.color }}">{{ b.zone_name }}</span>
+        <h3 style="margin-top:6px">{{ b.title }}</h3>
+        <div class="by">{{ b.author_name }}{% if b.publish_year %}, {{ b.publish_year }}{% endif %}</div>
+        <div class="hpline"><span>เหลือ {{ b.available_copies }}/{{ b.total_copies }} เล่ม</span><span>ชั้น {{ b.shelf_code or 'ยังไม่ระบุ' }}</span></div>
+        {{ hp(b.available_copies, b.total_copies) }}
+      </div>
+      <div class="foot">
+        {% if b.available_copies > 0 %}
+          <a class="btn btn-green btn-sm" href="{{ url_for('loan_new', book_id=b.book_id) }}">ยืมเล่มนี้</a>
+        {% else %}<span class="chip overdue">ถูกยืมครบแล้ว</span>{% endif %}
+        <span class="actions-cell">
+          <a class="btn btn-soft btn-sm" href="{{ url_for('book_edit', book_id=b.book_id) }}">แก้ไข</a>
+          {{ delete_form(url_for('book_delete', book_id=b.book_id), b.title) }}
+        </span>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card empty">ไม่พบหนังสือที่ตรงกับการค้นหา ลองเปลี่ยนคำค้นหรือเพิ่มหนังสือเล่มใหม่</div>
+  {% endif %}
+</div>
+{% endblock %}

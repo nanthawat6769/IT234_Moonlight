@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% from "_macros.html" import hp, cover, status %}
+{% block title %}หน้าแรก{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <svg class="moon" viewBox="0 0 100 100" aria-hidden="true"><defs><mask id="mm"><rect width="100" height="100" fill="#fff"/><circle cx="64" cy="38" r="34" fill="#000"/></mask></defs><circle cx="46" cy="50" r="38" fill="#fff3c4" mask="url(#mm)"/></svg>
+  <svg class="scene" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    
+    <g fill="#fff3c4" opacity=".9"><circle cx="40" cy="40" r="2"/><circle cx="170" cy="22" r="1.6"/><circle cx="330" cy="58" r="2"/><circle cx="520" cy="20" r="1.6"/><circle cx="760" cy="46" r="2"/><circle cx="905" cy="18" r="1.6"/><circle cx="1130" cy="96" r="2"/></g>
+    
+    <g transform="translate(0,-74)">
+    <path d="M0 150 C160 100 300 130 460 112 C640 92 760 140 940 118 C1060 104 1140 120 1200 108 V300 H0Z" fill="#0a4d39"/>
+    <path d="M0 176 C180 150 330 188 520 168 C720 146 860 192 1040 170 C1120 160 1170 168 1200 164 V300 H0Z" fill="#0f6f52"/>
+    <path d="M0 206 C150 190 300 220 470 204 C650 186 800 226 980 206 C1080 196 1150 204 1200 200 V300 H0Z" fill="#2fb4d6" opacity=".55"/>
+    </g>
+  </svg>
+
+  <div class="wrap">
+    <div>
+      <h1>ห้องสมุดที่ทุกเล่ม<br>คือภารกิจผจญภัย</h1>
+      <p class="lead">ค้นหา ยืม และคืนหนังสือได้ในที่เดียว ทุกครั้งที่ยืมคุณได้ XP เก็บเลเวลนักอ่านไปพร้อมเพื่อนในมหาวิทยาลัย</p>
+      <div class="actions">
+        <a class="btn btn-gold" href="{{ url_for('loan_new') }}">เริ่มยืมหนังสือ</a>
+        <a class="btn btn-ghost" href="{{ url_for('books') }}">สำรวจหนังสือทั้งหมด</a>
+      </div>
+    </div>
+
+    <aside class="quest" aria-label="หนังสือที่กำลังฮิต">
+      <h3>ถึงตาคุณแล้ว <span class="turn">เลือกเควสต์</span></h3>
+      <div class="meta"><span>หนังสือที่คนยืมมากที่สุด</span><span>ยิ่งเหลือน้อยยิ่งแข่งกันสูง</span></div>
+      <ul>
+        {% for b in top_books[:3] %}
+        <li>
+          {{ cover(b.title, b.color, 'mini') }}
+          <div>
+            <b>{{ b.title }}</b>
+            {{ hp(b.available_copies, b.total_copies) }}
+            <div class="meta"><span>เหลือ {{ b.available_copies }} จาก {{ b.total_copies }} เล่ม</span><span>ถูกยืม {{ b.times }} ครั้ง</span></div>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      <a class="btn btn-green" style="width:100%" href="{{ url_for('loan_new') }}">ยืมเลย</a>
+    </aside>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0b5a42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c3-1.5 6-1.5 8 .5 2-2 5-2 8-.5v14c-3-1.5-6-1.5-8 .5-2-2-5-2-8-.5z"/><path d="M12 5.5v14"/></svg></div><div><b>{{ stats.titles }}</b><span>ชื่อเรื่อง ({{ stats.copies }} เล่ม)</span></div></div>
+    <div class="stat"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0b5a42" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></div><div><b>{{ stats.members }}</b><span>นักอ่านพร้อมลุย</span></div></div>
+    <div class="stat"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0b5a42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10l-3-3M17 17H7l3 3"/></svg></div><div><b>{{ stats.borrowed }}</b><span>กำลังถูกยืม</span></div></div>
+    <div class="stat warn"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#b8352a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><b>{{ stats.overdue }}</b><span>เกินกำหนดคืน</span></div></div>
+  </div>
+
+  <section class="section">
+    <div class="section-head">
+      <div><h2>ดินแดนหนังสือ</h2><p>แต่ละหมวดคือดินแดนหนึ่ง แถบด้านล่างบอกว่าดินแดนไหนถูกสำรวจ (ยืม) มากที่สุด</p></div>
+      <a class="btn btn-soft btn-sm" href="{{ url_for('simple_list', table='categories') }}">จัดการหมวดหมู่</a>
+    </div>
+    <div class="grid g5">
+      {% for z in zones %}
+      <a class="zone" style="--zc:{{ z.color }}" href="{{ url_for('books', category=z.category_id) }}">
+        <div class="top">{{ z.zone_name }}<small>{{ z.name }}</small></div>
+        <div class="body">
+          <div class="bar"><i style="--w:{{ (z.loans / max_loans * 100) | round | int }}%"></i></div>
+          {{ z.books }} เรื่อง, ถูกยืม {{ z.loans }} ครั้ง
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="section grid g2">
+    <div class="card">
+      <h3>หนังสือยอดนิยม 5 อันดับ</h3>
+      <ul class="rowlist">
+        {% for b in top_books %}
+        <li>
+          {{ cover(b.title, b.color, 'mini') }}
+          <div><b>{{ b.title }}</b><small>{{ b.author_name }}</small></div>
+          <span class="chip returned">{{ b.times }} ครั้ง</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="card">
+      <h3>นักอ่านเลเวลสูงสุด</h3>
+      <ul class="rowlist">
+        {% for r in readers %}
+        {% set lv = level_info(r.reads) %}
+        <li style="grid-template-columns:46px 1fr auto">
+          <span class="lvl">{{ lv.level }}</span>
+          <div><b><a href="{{ url_for('member_detail', member_id=r.member_id) }}">{{ r.full_name }}</a></b><small>{{ lv.title }}, คณะ{{ r.faculty }}</small></div>
+          <span class="chip active">{{ lv.xp }} XP</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section grid gw">
+    <div>
+      <div class="section-head"><h2>การยืมล่าสุด</h2><a class="btn btn-soft btn-sm" href="{{ url_for('loans') }}">ดูทั้งหมด</a></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>หนังสือ</th><th>ผู้ยืม</th><th>วันที่ยืม</th><th>สถานะ</th></tr></thead>
+          <tbody>
+          {% for l in recent %}
+            <tr>
+              <td>{{ l.title }}<span class="sub">{{ l.author_name }}</span></td>
+              <td>{{ l.full_name }}</td>
+              <td>{{ l.loan_date | thdate }}</td>
+              <td>{{ status(l.status) }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="section-head"><h2>ต้องตามคืน</h2></div>
+      <div class="card">
+        {% if overdue %}
+        <ul class="rowlist">
+          {% for l in overdue %}
+          <li style="grid-template-columns:1fr auto">
+            <div><b>{{ l.title }}</b><small>{{ l.full_name }}, ครบกำหนด {{ l.due_date | thdate }}</small></div>
+            <form method="post" action="{{ url_for('loan_return', loan_id=l.loan_id) }}"><button class="btn btn-green btn-sm">รับคืน</button></form>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}<div class="empty">ไม่มีรายการเกินกำหนด ทุกคนคืนตรงเวลา</div>{% endif %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

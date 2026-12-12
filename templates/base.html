@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ห้องสมุดธารอักษร{% endblock %} | Than Akson Library</title>
+  <meta name="theme-color" content="#073f2f">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='32' fill='%23073f2f'/><path d='M12 22c8-4 14-4 20 1 6-5 12-5 20-1v26c-8-4-14-4-20 1-6-5-12-5-20-1z' fill='%23f6b93b'/></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/fonts.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="หน้าแรก">
+      <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#0b5a42" stroke="#f6b93b" stroke-width="3"/><path d="M13 23c7-3.5 13-3.5 19 1 6-4.5 12-4.5 19-1v22c-7-3.5-13-3.5-19 1-6-4.5-12-4.5-19-1z" fill="#f6b93b"/><path d="M32 24v22" stroke="#073f2f" stroke-width="2.5"/><path d="M44 10c3 4 4 7 0 10-4-3-3-6 0-10z" fill="#7fe0ff"/></svg>
+      <span>ธารอักษร<small>Than Akson Library</small></span>
+    </a>
+    {% set ep = request.endpoint or '' %}
+    <nav class="nav" aria-label="เมนูหลัก">
+      <a href="{{ url_for('index') }}" class="{{ 'on' if ep == 'index' }}">หน้าแรก</a>
+      <a href="{{ url_for('books') }}" class="{{ 'on' if ep.startswith('book') }}">หนังสือ</a>
+      <a href="{{ url_for('loans') }}" class="{{ 'on' if ep.startswith('loan') }}">ยืม-คืน</a>
+      <a href="{{ url_for('members') }}" class="{{ 'on' if ep.startswith('member') }}">สมาชิก</a>
+      <a href="{{ url_for('simple_list', table='authors') }}" class="{{ 'on' if request.path.startswith('/authors') }}">ผู้แต่ง</a>
+      <a href="{{ url_for('simple_list', table='categories') }}" class="{{ 'on' if request.path.startswith('/categories') }}">ดินแดน</a>
+    </nav>
+    <a class="btn btn-gold btn-sm" href="{{ url_for('loan_new') }}">ยืมหนังสือ</a>
+  </div>
+</header>
+
+{% with msgs = get_flashed_messages(with_categories=true) %}
+{% if msgs %}
+<div class="flashes" role="status">
+  {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer>
+  <div class="wrap">
+    <div><b>ห้องสมุดธารอักษร</b><br>โครงงาน Mini-Project รายวิชา IT234 Introduction to Database</div>
+    <div>กลุ่ม Moonlight<br>ระบบ Flask + SQLite แบบ 5 ตารางเชื่อมความสัมพันธ์</div>
+  </div>
+</footer>
+<script>
+  // ซ่อนข้อความแจ้งเตือนอัตโนมัติ
+  document.querySelectorAll('.flash').forEach(function (el, i) {
+    setTimeout(function () { el.style.transition = 'opacity .4s'; el.style.opacity = 0; }, 5200 + i * 300);
+  });
+</script>
+</body>
+</html>

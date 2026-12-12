@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}แก้ไขรายการยืม{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap">
+  <h1 style="font-size:2.3rem">แก้ไขรายการยืมที่ {{ loan.loan_id }}</h1>
+  <p>{{ loan.title }}, ผู้ยืม {{ loan.full_name }}, ยืมเมื่อ {{ loan.loan_date | thdate }}</p>
+</div></section>
+<div class="wrap page-body">
+  <form class="form-card" method="post">
+    <div class="form-grid">
+      <div><label for="due_date">วันครบกำหนดคืน <span class="req">*</span></label>
+        <input id="due_date" name="due_date" type="date" required min="{{ loan.loan_date }}" value="{{ loan.due_date }}">
+        <div class="hint">ต้องไม่ก่อนวันที่ยืม (CHECK constraint)</div></div>
+      <div><label for="note">หมายเหตุ</label>
+        <input id="note" name="note" value="{{ loan.note or '' }}"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-green" type="submit">บันทึก</button>
+      <a class="btn btn-soft" href="{{ url_for('loans') }}">ยกเลิก</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
