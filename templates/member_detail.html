@@ -7,7 +7,7 @@
   <div class="profile">
     <span class="lvl" style="min-width:76px;height:76px;font-size:1.9rem">{{ lv.level }}</span>
     <div>
-      <h1 style="font-size:2.1rem">{{ member.full_name }}</h1>
+      <h1>{{ member.full_name }}</h1>
       <p>{{ lv.title }}, คณะ{{ member.faculty }}, รหัส {{ member.student_code }}</p>
       <div class="xp" aria-label="XP"><i style="--w:{{ [lv.xp % 100 if lv.xp % 100 else 8, 100] | min }}%"></i></div>
     </div>

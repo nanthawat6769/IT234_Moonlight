@@ -111,6 +111,18 @@ def thdate(value):
     return f"{d.day} {TH_MONTHS[d.month - 1]} {d.year + 543}"
 
 
+@app.context_processor
+def nav_numbers():
+    """ตัวเลขสดสำหรับพรีวิวในเมนูบนสุด (แสดงทุกหน้า)"""
+    try:
+        row = query("""SELECT (SELECT COUNT(*) FROM books)                              AS books,
+                              (SELECT COUNT(*) FROM loans WHERE return_date IS NULL)   AS borrowed,
+                              (SELECT COUNT(*) FROM members)                           AS members""", one=True)
+        return {"nav_n": row}
+    except sqlite3.Error:
+        return {"nav_n": None}
+
+
 app.jinja_env.globals.update(level_info=level_info, LOAN_DAYS=LOAN_DAYS, FINE_PER_DAY=FINE_PER_DAY)
 
 
@@ -160,7 +172,7 @@ def index():
 
     # JOIN 3 ตาราง + GROUP BY: หนังสือยอดนิยม 5 อันดับ
     top_books = query("""
-        SELECT b.book_id, b.title, b.available_copies, b.total_copies, c.color,
+        SELECT b.book_id, b.title, b.available_copies, b.total_copies, c.color, c.zone_name,
                a.name AS author_name, COUNT(l.loan_id) AS times
         FROM books b
         JOIN authors a    ON a.author_id   = b.author_id
@@ -168,7 +180,7 @@ def index():
         LEFT JOIN loans l ON l.book_id     = b.book_id
         GROUP BY b.book_id
         ORDER BY times DESC, b.title
-        LIMIT 5
+        LIMIT 12
     """)
 
     # นักอ่านอันดับต้น: นับจำนวนการยืมต่อสมาชิก

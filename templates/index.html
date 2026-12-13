@@ -1,207 +1,201 @@
 {% extends "base.html" %}
-{% import "_art.html" as art %}
-{% from "_macros.html" import hp, cover, status %}
+{% from "_macros.html" import hp, status %}
 {% block title %}หน้าแรก{% endblock %}
 {% block content %}
 
-<!-- ================= HERO ================= -->
-<section class="hero">
-  <svg class="moon" viewBox="0 0 100 100" aria-hidden="true"><defs><mask id="mm"><rect width="100" height="100" fill="#fff"/><circle cx="64" cy="38" r="34" fill="#000"/></mask></defs><circle cx="46" cy="50" r="38" fill="#fff3c4" mask="url(#mm)"/></svg>
-  <svg class="scene" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <g fill="#fff3c4" opacity=".9"><circle cx="40" cy="40" r="2"/><circle cx="170" cy="22" r="1.6"/><circle cx="330" cy="58" r="2"/><circle cx="520" cy="20" r="1.6"/><circle cx="760" cy="46" r="2"/><circle cx="905" cy="18" r="1.6"/><circle cx="1130" cy="96" r="2"/></g>
-    <g transform="translate(0,-74)">
-      <path d="M0 150 C160 100 300 130 460 112 C640 92 760 140 940 118 C1060 104 1140 120 1200 108 V300 H0Z" fill="#0a4d39"/>
-      <path d="M0 176 C180 150 330 188 520 168 C720 146 860 192 1040 170 C1120 160 1170 168 1200 164 V300 H0Z" fill="#0f6f52"/>
-      <path d="M0 206 C150 190 300 220 470 204 C650 186 800 226 980 206 C1080 196 1150 204 1200 200 V300 H0Z" fill="#2fb4d6" opacity=".55"/>
-    </g>
-  </svg>
-
-  <div class="wrap hero-grid">
-    <div>
-      <h1>ห้องสมุดที่ทุกเล่ม<br>คือภารกิจผจญภัย</h1>
-      <p class="lead">ค้นหา ยืม และคืนหนังสือได้ในที่เดียว ทุกครั้งที่ยืมคุณได้ XP เก็บเลเวลนักอ่านไปพร้อมเพื่อนในมหาวิทยาลัย</p>
-      <div class="actions">
-        <a class="btn btn-gold btn-lg" href="{{ url_for('loan_new') }}">เริ่มผจญภัย</a>
-        <a class="btn btn-ghost btn-lg" href="{{ url_for('books') }}">สำรวจหนังสือ</a>
-      </div>
-      <ul class="trust">
-        <li>ค้นหาไว</li><li>ยืมง่าย</li><li>สะสม XP ทุกครั้งที่ยืม</li>
-      </ul>
-    </div>
-
-    {% if quiz %}
-    <aside class="battle" id="battle" data-answer="{{ quiz.answer }}" aria-label="มินิเกมทายผู้แต่ง">
-      <div class="b-top"><span class="b-turn">ถึงตาคุณ</span><a class="b-new" href="{{ url_for('index') }}">เปลี่ยนโจทย์</a></div>
-      <p class="b-q">หนังสือ <b>{{ quiz.title }}</b> เขียนโดยใคร?</p>
-      <div class="b-opts">
-        {% for o in quiz.options %}<button type="button" class="b-opt" data-i="{{ loop.index0 }}"><i>{{ 'ABCD'[loop.index0] }}</i><span>{{ o }}</span></button>{% endfor %}
-      </div>
-      <div class="b-arena">
-        <div class="b-unit">
-          <div class="b-art">{{ art.player() }}</div>
-          <div class="b-name"><b>{{ readers[0].full_name.split()[0] }}</b><span>LVL {{ level_info(readers[0].reads).level }}</span></div>
-          <div class="hp" id="you-hp"><i style="--w:100%"></i></div>
-        </div>
-        <div class="b-unit">
-          <div class="b-art">{{ art.slime() }}</div>
-          <div class="b-name"><b>บุ๊กเวิร์ม</b><span>HP {{ quiz.avail }}/{{ quiz.total }}</span></div>
-          <div class="hp {{ 'hp-low' if quiz.avail == 0 }}" id="mon-hp"><i style="--w:{{ ((quiz.avail / quiz.total) * 100) | round | int if quiz.total else 0 }}%"></i></div>
-        </div>
-      </div>
-      <p class="b-msg" id="b-msg" aria-live="polite">เลือกคำตอบเพื่อชาร์จคาถา</p>
-    </aside>
-    {% endif %}
+<!-- ============ HERO ============ -->
+<section class="hero wrap">
+  <p class="eyebrow">ห้องสมุดธารอักษร / Than Akson Library</p>
+  <h1>ทุกเล่มคือ<br>โอกาสใหม่</h1>
+  <div class="roll-line">เริ่มต้นได้ด้วย
+    <span class="roll" role="text" aria-label="ความอยากรู้ จินตนาการ บทสนทนา ความตั้งใจ ความสงบ">
+      <span class="roll-in" aria-hidden="true"><span>ความอยากรู้</span><span>จินตนาการ</span><span>บทสนทนา</span><span>ความตั้งใจ</span><span>ความสงบ</span><span>ความอยากรู้</span></span>
+    </span>
+  </div>
+  <div class="hero-foot">
+    <p>ค้นหา ยืม และคืนหนังสือได้ในที่เดียว ข้อมูลทุกอย่างเชื่อมถึงกันผ่านฐานข้อมูลเชิงสัมพันธ์</p>
+    <a class="btn" href="{{ url_for('loan_new') }}">เริ่มยืมหนังสือ</a>
   </div>
 </section>
 
-<!-- ================= STATS ================= -->
-<div class="wrap">
-  <div class="stats s5">
-    <div class="stat"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0b5a42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c3-1.5 6-1.5 8 .5 2-2 5-2 8-.5v14c-3-1.5-6-1.5-8 .5-2-2-5-2-8-.5z"/><path d="M12 5.5v14"/></svg></div><div><b>{{ stats.titles }}</b><span>ชื่อเรื่อง ({{ stats.copies }} เล่ม)</span></div></div>
-    <div class="stat"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0b5a42" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></div><div><b>{{ stats.members }}</b><span>นักอ่านพร้อมลุย</span></div></div>
-    <div class="stat"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0b5a42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.4 4.1 1.2 6L12 16.5 6.6 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></div><div><b>{{ stats.total_loans }}</b><span>เควสต์ที่ทำสำเร็จ (ยืมทั้งหมด)</span></div></div>
-    <div class="stat"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0b5a42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10l-3-3M17 17H7l3 3"/></svg></div><div><b>{{ stats.borrowed }}</b><span>กำลังถูกยืม</span></div></div>
-    <div class="stat warn"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#b8352a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><b>{{ stats.overdue }}</b><span>เกินกำหนดคืน</span></div></div>
-  </div>
-
-  <!-- ================= FEATURE 1 ================= -->
-  <section class="feature">
-    <div class="f-text">
-      <h2>ยืมหนังสือ คือการออกเควสต์</h2>
-      <p>ทุกเล่มมีแถบ HP บอกว่าเหลือให้ยืมกี่เล่ม ยิ่งเป็นเล่มฮิตยิ่งต้องรีบ เลือกเล่มที่ใช่ แล้วกดยืมได้ทันที ระบบลดจำนวนเล่มและบันทึกวันครบกำหนดให้เอง</p>
-      <a class="btn btn-green" href="{{ url_for('books') }}">ดูหนังสือทั้งหมด</a>
-    </div>
-    <div class="f-panel panel-a">
-      <div class="quest-note">ภารกิจใหม่! ดินแดน <b>{{ zones[0].zone_name }}</b> ถูกสำรวจแล้ว {{ zones[0].loans }} ครั้ง</div>
-      <ul class="rowlist">
-        {% for b in top_books[:3] %}
-        <li>{{ cover(b.title, b.color, 'mini') }}
-          <div><b>{{ b.title }}</b>{{ hp(b.available_copies, b.total_copies) }}<small>เหลือ {{ b.available_copies }} จาก {{ b.total_copies }} เล่ม</small></div>
-          <a class="btn btn-gold btn-sm" href="{{ url_for('loan_new', book_id=b.book_id) }}">ยืม</a>
-        </li>
-        {% endfor %}
-      </ul>
-    </div>
-  </section>
-
-  <!-- ================= FEATURE 2 ================= -->
-  <section class="feature rev">
-    <div class="f-text">
-      <h2>เก็บเลเวลไปพร้อมเพื่อน</h2>
-      <p>ทุกการยืมคือ 50 XP นักอ่านที่ยืมบ่อยจะไต่เลเวลและได้ฉายาใหม่ ตั้งแต่นักอ่านหน้าใหม่ไปจนถึงปราชญ์ธารอักษร</p>
-      <a class="btn btn-green" href="{{ url_for('members') }}">ดูรายชื่อสมาชิก</a>
-    </div>
-    <div class="f-panel panel-b">
-      <div class="f-art">{{ art.player() }}</div>
-      <ul class="rowlist">
-        {% for r in readers %}{% set lv = level_info(r.reads) %}
-        <li style="grid-template-columns:46px 1fr auto">
-          <span class="lvl">{{ lv.level }}</span>
-          <div><b><a href="{{ url_for('member_detail', member_id=r.member_id) }}">{{ r.full_name }}</a></b><small>{{ lv.title }}</small></div>
-          <span class="chip active">{{ lv.xp }} XP</span>
-        </li>
-        {% endfor %}
-      </ul>
-    </div>
-  </section>
-
-  <!-- ================= FEATURE 3 ================= -->
-  <section class="feature">
-    <div class="f-text">
-      <h2>บรรณารักษ์เห็นทุกอย่างทันที</h2>
-      <p>ใครยืมเล่มไหน ใครเกินกำหนด ค่าปรับเท่าไร อยู่ในหน้าเดียว กดรับคืนได้เลย ข้อมูลทั้งหมดดึงสดจากฐานข้อมูล SQLite ด้วยคำสั่ง JOIN หลายตาราง</p>
-      <a class="btn btn-green" href="{{ url_for('loans') }}">เปิดหน้ายืม-คืน</a>
-    </div>
-    <div class="f-panel panel-c">
-      <div class="quest-note warn">ต้องตามคืน {{ stats.overdue }} รายการ</div>
-      {% if overdue %}
-      <ul class="rowlist">
-        {% for l in overdue[:3] %}
-        <li style="grid-template-columns:1fr auto">
-          <div><b>{{ l.title }}</b><small>{{ l.full_name }}, ครบกำหนด {{ l.due_date | thdate }}</small></div>
-          <form method="post" action="{{ url_for('loan_return', loan_id=l.loan_id) }}"><button class="btn btn-green btn-sm">รับคืน</button></form>
-        </li>
-        {% endfor %}
-      </ul>
-      {% else %}<div class="empty">ทุกคนคืนตรงเวลา</div>{% endif %}
-      <div class="mini-table">
-        {% for l in recent[:3] %}
-        <div><span>{{ l.title }}</span><span>{{ l.full_name.split()[0] }}</span>{{ status(l.status) }}</div>
-        {% endfor %}
+<!-- ============ SLIDER ============ -->
+<section class="wrap rv">
+  <div class="slider" id="slider" tabindex="0" aria-roledescription="carousel" aria-label="หนังสือยอดนิยม">
+    {% for b in top_books %}
+    <article class="slide {{ 'on' if loop.first }}" style="--c:{{ b.color }}" aria-hidden="{{ 'false' if loop.first else 'true' }}">
+      <div class="s-rings" aria-hidden="true"></div>
+      <div class="s-info">
+        <span class="s-tag">{{ b.zone_name }}</span>
+        <h2>{{ b.title }}</h2>
+        <p>{{ b.author_name }}</p>
       </div>
+      <div class="s-side">
+        <span>เหลือ {{ b.available_copies }} จาก {{ b.total_copies }} เล่ม</span>
+        {{ hp(b.available_copies, b.total_copies) }}
+        <a class="link light" href="{{ url_for('loan_new', book_id=b.book_id) if b.available_copies > 0 else url_for('books', q=b.title) }}">{{ 'ยืมเล่มนี้' if b.available_copies > 0 else 'ดูรายละเอียด' }}</a>
+      </div>
+    </article>
+    {% endfor %}
+    <div class="s-ui">
+      <span class="s-count"><b id="sNow">1</b> of {{ top_books | length }}</span>
+      <span class="s-btns"><button type="button" id="sPrev" aria-label="ก่อนหน้า">ก่อนหน้า</button><button type="button" id="sNext" aria-label="ถัดไป">ถัดไป</button></span>
     </div>
-  </section>
+    <div class="s-bar"><i id="sBar"></i></div>
+  </div>
+  <div class="slider-cap">
+    <p class="statement">หนังสือไม่ใช่แค่สิ่งที่เราเก็บไว้ แต่คือสิ่งที่เปิดโอกาสให้ใครสักคน</p>
+    <a class="link" href="{{ url_for('books') }}">ดูหนังสือทั้งหมด</a>
+  </div>
+</section>
 
-  <!-- ================= ZONES ================= -->
-  <section class="section">
-    <div class="section-head">
-      <div><h2>สำรวจ ผจญภัย เลเวลอัป</h2><p>แต่ละหมวดคือดินแดนหนึ่ง แถบด้านล่างบอกว่าดินแดนไหนถูกสำรวจมากที่สุด</p></div>
-      <a class="btn btn-soft btn-sm" href="{{ url_for('simple_list', table='categories') }}">จัดการหมวดหมู่</a>
+<!-- ============ STATEMENTS + NUMBERS ============ -->
+<section class="wrap block">
+  <div class="split rv">
+    <h3>ยืมง่าย คืนง่าย</h3>
+    <div>
+      <p class="statement">ยืมได้ครั้งละ {{ LOAN_DAYS }} วัน ระบบบันทึกวันครบกำหนดและลดจำนวนเล่มว่างให้เอง เกินกำหนดคิดวันละ {{ FINE_PER_DAY }} บาท</p>
+      <a class="link" href="{{ url_for('loans') }}">เปิดหน้ายืม-คืน</a>
     </div>
-    <div class="grid g5">
-      {% for z in zones %}
-      <a class="zone" style="--zc:{{ z.color }}" href="{{ url_for('books', category=z.category_id) }}">
-        <div class="top">{{ z.zone_name }}<small>{{ z.name }}</small></div>
-        <div class="body">
-          <div class="bar"><i style="--w:{{ (z.loans / max_loans * 100) | round | int }}%"></i></div>
-          {{ z.books }} เรื่อง, ถูกยืม {{ z.loans }} ครั้ง
-        </div>
+  </div>
+  <div class="split rv">
+    <h3>ข้อมูลที่เชื่อมถึงกัน</h3>
+    <div>
+      <p class="statement">หนังสือ ผู้แต่ง หมวดหมู่ สมาชิก และรายการยืม เชื่อมกันด้วย Primary Key และ Foreign Key ทุกหน้าดึงข้อมูลสดจาก SQLite</p>
+      <a class="link" href="{{ url_for('simple_list', table='categories') }}">ดูหมวดหมู่</a>
+    </div>
+  </div>
+  <dl class="numbers rv">
+    <div><dd data-count="{{ stats.titles }}">0</dd><dt>ชื่อเรื่อง ({{ stats.copies }} เล่ม)</dt></div>
+    <div><dd data-count="{{ stats.members }}">0</dd><dt>สมาชิก</dt></div>
+    <div><dd data-count="{{ stats.total_loans }}">0</dd><dt>การยืมทั้งหมด</dt></div>
+    <div><dd data-count="{{ stats.borrowed }}">0</dd><dt>กำลังถูกยืม</dt></div>
+    <div class="warn"><dd data-count="{{ stats.overdue }}">0</dd><dt>เกินกำหนดคืน</dt></div>
+  </dl>
+</section>
+
+<!-- ============ POPULAR CARDS ============ -->
+<section class="wrap block">
+  <div class="sec-head rv"><h2>หนังสือยอดนิยม</h2><a class="link" href="{{ url_for('books') }}">ดูทั้งหมด</a></div>
+  <div class="cards">
+    {% for b in top_books[:4] %}
+    <article class="pcard rv">
+      <a class="pc-tile" style="--c:{{ b.color }}" href="{{ url_for('books', q=b.title) }}"><span>{{ b.title }}</span></a>
+      <h4>{{ b.title }}</h4>
+      <p>{{ b.author_name }}</p>
+      <p class="meta">ถูกยืม {{ b.times }} ครั้ง, เหลือ {{ b.available_copies }}/{{ b.total_copies }} เล่ม</p>
+      <a class="link" href="{{ url_for('loan_new', book_id=b.book_id) }}">ยืมเล่มนี้</a>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ============ ZONES LIST ============ -->
+<section class="wrap block">
+  <div class="sec-head rv"><h2>หมวดหมู่</h2><a class="link" href="{{ url_for('simple_list', table='categories') }}">จัดการหมวดหมู่</a></div>
+  <ol class="zlist">
+    {% for z in zones %}
+    <li class="rv" style="--zc:{{ z.color }}">
+      <a href="{{ url_for('books', category=z.category_id) }}">
+        <span class="z-n">{{ '%02d' % loop.index }}</span>
+        <span class="z-name">{{ z.name }}<small>{{ z.zone_name }}</small></span>
+        <span class="z-bar"><i style="--w:{{ (z.loans / max_loans * 100) | round | int }}%"></i></span>
+        <span class="z-c">{{ z.books }} เรื่อง, ยืม {{ z.loans }} ครั้ง</span>
       </a>
-      {% endfor %}
-    </div>
-  </section>
-</div>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
 
-<!-- ================= STEPS ================= -->
-<section class="steps">
-  <div class="wrap">
-    <h2>การอ่านคือวิธีชนะเกม</h2>
-    <p>อ่านจริง ได้ XP จริง ทุกขั้นตอนคือการใช้ห้องสมุดจริง</p>
-    <ol>
-      <li><b>เลือกเควสต์</b><span>ค้นหาหนังสือจากชื่อ ผู้แต่ง หรือดินแดนที่ชอบ</span></li>
-      <li><b>ยืมและอ่าน</b><span>ยืมได้ {{ LOAN_DAYS }} วัน ระบบบันทึกวันครบกำหนดให้</span></li>
-      <li><b>คืนแล้วรับ XP</b><span>คืนตรงเวลาไม่มีค่าปรับ ส่วนเกินกำหนดวันละ {{ FINE_PER_DAY }} บาท</span></li>
-    </ol>
+<!-- ============ LIVE ============ -->
+<section class="wrap block">
+  <div class="live">
+    <div class="rv">
+      <div class="sec-head"><h2>ต้องตามคืน</h2></div>
+      {% if overdue %}
+      <ul class="rows">
+        {% for l in overdue %}
+        <li><div><b>{{ l.title }}</b><small>{{ l.full_name }}, ครบกำหนด {{ l.due_date | thdate }}</small></div>
+          <form method="post" action="{{ url_for('loan_return', loan_id=l.loan_id) }}"><button class="btn btn-sm">รับคืน</button></form></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="meta">ไม่มีรายการเกินกำหนด</p>{% endif %}
+    </div>
+    <div class="rv">
+      <div class="sec-head"><h2>นักอ่านอันดับต้น</h2></div>
+      <ul class="rows">
+        {% for r in readers %}{% set lv = level_info(r.reads) %}
+        <li><div><b><a href="{{ url_for('member_detail', member_id=r.member_id) }}">{{ r.full_name }}</a></b><small>{{ lv.title }}, คณะ{{ r.faculty }}</small></div>
+          <span class="lv">LV {{ lv.level }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="rv recent">
+    <div class="sec-head"><h2>การยืมล่าสุด</h2><a class="link" href="{{ url_for('loans') }}">ดูทั้งหมด</a></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>หนังสือ</th><th>ผู้ยืม</th><th>วันที่ยืม</th><th>สถานะ</th></tr></thead>
+      <tbody>{% for l in recent %}<tr><td>{{ l.title }}<span class="sub">{{ l.author_name }}</span></td><td>{{ l.full_name }}</td><td>{{ l.loan_date | thdate }}</td><td>{{ status(l.status) }}</td></tr>{% endfor %}</tbody>
+    </table></div>
   </div>
 </section>
 
-<!-- ================= CTA ================= -->
-<section class="cta">
-  <div class="wrap">
-    <div class="cta-art">{{ art.tower() }}</div>
-    <div>
-      <h2>พาการผจญภัยมาที่ห้องสมุดของคุณ</h2>
-      <a class="btn btn-gold btn-lg" href="{{ url_for('loan_new') }}">เริ่มผจญภัย</a>
-    </div>
-    <div class="cta-art">{{ art.slime() }}</div>
+<!-- ============ QUIZ ============ -->
+{% if quiz %}
+<section class="wrap block">
+  <div class="quiz rv" id="quiz" data-answer="{{ quiz.answer }}">
+    <p class="eyebrow">ถามเล่น ๆ</p>
+    <h2>“{{ quiz.title }}” เขียนโดยใคร?</h2>
+    <ul>
+      {% for o in quiz.options %}<li><button type="button" data-i="{{ loop.index0 }}"><i>{{ 'ABCD'[loop.index0] }}</i>{{ o }}</button></li>{% endfor %}
+    </ul>
+    <p class="q-msg" id="qMsg" aria-live="polite">เลือกคำตอบ</p>
+    <a class="link" href="{{ url_for('index') }}">เปลี่ยนโจทย์</a>
   </div>
+</section>
+{% endif %}
+
+<section class="cta">
+  <div class="wrap rv"><a href="{{ url_for('loan_new') }}">เริ่มยืมหนังสือ</a></div>
 </section>
 
 <script>
-  // มินิเกมทายผู้แต่ง: ตรวจคำตอบฝั่งเบราว์เซอร์ (ข้อมูลโจทย์สุ่มมาจากฐานข้อมูล)
-  (function () {
-    var box = document.getElementById('battle');
-    if (!box) return;
-    var answer = parseInt(box.dataset.answer, 10), done = false;
-    var msg = document.getElementById('b-msg'), mon = document.querySelector('#mon-hp i'), you = document.querySelector('#you-hp i');
-    var hits = 0;
-    box.querySelectorAll('.b-opt').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        if (done || btn.disabled) return;
-        if (parseInt(btn.dataset.i, 10) === answer) {
-          done = true; btn.classList.add('ok');
-          box.querySelectorAll('.b-opt').forEach(function (b) { b.disabled = true; });
-          mon.style.setProperty('--w', '0%'); mon.style.animation = 'none';
-          msg.textContent = 'ถูกต้อง! บุ๊กเวิร์มแพ้แล้ว ได้รับ 50 XP';
-          msg.className = 'b-msg good';
-        } else {
-          hits++; btn.classList.add('bad'); btn.disabled = true;
-          you.style.setProperty('--w', Math.max(30, 100 - hits * 25) + '%'); you.style.animation = 'none';
-          msg.textContent = 'ยังไม่ใช่ ลองเลือกใหม่อีกครั้ง';
-          msg.className = 'b-msg miss';
-        }
-      });
-    });
-  })();
+(function () {
+  // ----- สไลด์: ตัวนับ "1 of N", ปุ่ม, คีย์บอร์ด, เลื่อนอัตโนมัติ, หยุดเมื่อชี้ -----
+  var box = document.getElementById('slider'), slides = box.querySelectorAll('.slide'), n = slides.length, i = 0, t, DUR = 6000;
+  var now = document.getElementById('sNow'), bar = document.getElementById('sBar');
+  function go(k) {
+    k = (k + n) % n; if (k === i) return;
+    slides[i].classList.remove('on'); slides[i].classList.add('prev'); slides[i].setAttribute('aria-hidden', 'true');
+    var old = slides[i]; setTimeout(function () { old.classList.remove('prev'); }, 1000);
+    i = k; slides[i].classList.add('on'); slides[i].setAttribute('aria-hidden', 'false'); now.textContent = i + 1; restart();
+  }
+  function restart() { clearTimeout(t); bar.style.transition = 'none'; bar.style.width = '0'; void bar.offsetWidth;
+    bar.style.transition = 'width ' + DUR + 'ms linear'; bar.style.width = '100%'; t = setTimeout(function () { go(i + 1); }, DUR); }
+  document.getElementById('sNext').onclick = function () { go(i + 1); };
+  document.getElementById('sPrev').onclick = function () { go(i - 1); };
+  box.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+  box.addEventListener('mouseenter', function () { clearTimeout(t); bar.style.transition = 'none'; });
+  box.addEventListener('mouseleave', restart);
+  restart();
+
+  // ----- ตัวเลขนับขึ้นเมื่อเลื่อนมาถึง -----
+  var nums = document.querySelectorAll('[data-count]');
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) {
+    if (!e.isIntersecting) return; io.unobserve(e.target);
+    var el = e.target, end = +el.dataset.count, s = performance.now();
+    (function step(now2) { var p = Math.min(1, (now2 - s) / 1100); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step); })(s);
+  }); }, { threshold: .5 });
+  nums.forEach(function (el) { io.observe(el); });
+
+  // ----- ควิซทายผู้แต่ง -----
+  var q = document.getElementById('quiz'); if (!q) return;
+  var ans = +q.dataset.answer, msg = document.getElementById('qMsg'), done = false;
+  q.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () {
+    if (done || b.disabled) return;
+    if (+b.dataset.i === ans) { done = true; b.classList.add('ok'); q.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+      msg.textContent = 'ถูกต้อง'; } else { b.classList.add('bad'); b.disabled = true; msg.textContent = 'ยังไม่ใช่ ลองใหม่อีกครั้ง'; }
+  }); });
+})();
 </script>
 {% endblock %}

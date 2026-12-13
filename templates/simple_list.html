@@ -3,7 +3,7 @@
 {% block title %}{{ cfg.title }}{% endblock %}
 {% block content %}
 <section class="page-head"><div class="wrap">
-  <h1 style="font-size:2.3rem">{{ 'ผู้แต่ง' if table == 'authors' else 'ดินแดนและหมวดหมู่หนังสือ' }}</h1>
+  <h1>{{ 'ผู้แต่ง' if table == 'authors' else 'หมวดหมู่หนังสือ' }}</h1>
   <p>{{ 'ผู้แต่งหนึ่งคนมีหนังสือได้หลายเล่ม (1 ต่อ หลาย)' if table == 'authors' else 'หมวดหมู่หนึ่งมีหนังสือได้หลายเล่ม และสีของหมวดจะเป็นสีปกหนังสือ' }}</p>
 </div></section>
 <div class="wrap page-body">

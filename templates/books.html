@@ -3,16 +3,16 @@
 {% block title %}หนังสือ{% endblock %}
 {% block content %}
 <section class="page-head"><div class="wrap">
-  <h1 style="font-size:2.3rem">คลังหนังสือ</h1>
-  <p>ค้นหาหนังสือจากชื่อ ผู้แต่ง หรือ ISBN แถบ HP บอกจำนวนเล่มที่ยังว่างให้ยืม</p>
+  <h1>คลังหนังสือ</h1>
+  <p>ค้นหาหนังสือจากชื่อ ผู้แต่ง หรือ ISBN เส้นบางใต้ชื่อเรื่องบอกจำนวนเล่มที่ยังว่างให้ยืม</p>
 </div></section>
 
 <div class="wrap page-body">
   <form class="toolbar" method="get">
     <input type="search" name="q" value="{{ q }}" placeholder="ค้นหาชื่อหนังสือ ผู้แต่ง หรือ ISBN" aria-label="ค้นหา">
     <select name="category" aria-label="หมวดหมู่">
-      <option value="">ทุกดินแดน</option>
-      {% for c in categories %}<option value="{{ c.category_id }}" {{ 'selected' if cat == c.category_id }}>{{ c.zone_name }} ({{ c.name }})</option>{% endfor %}
+      <option value="">ทุกหมวดหมู่</option>
+      {% for c in categories %}<option value="{{ c.category_id }}" {{ 'selected' if cat == c.category_id }}>{{ c.name }}</option>{% endfor %}
     </select>
     <label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:400;font-family:var(--f-body)"><input type="checkbox" name="free" value="1" style="width:auto" {{ 'checked' if only_free }}> เฉพาะเล่มที่ว่าง</label>
     <button class="btn btn-green btn-sm" type="submit">ค้นหา</button>
