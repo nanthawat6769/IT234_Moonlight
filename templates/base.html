@@ -4,11 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}ห้องสมุดธารอักษร{% endblock %} | Than Akson Library</title>
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23111'/><path d='M40 12L24 52' stroke='%23fff' stroke-width='5'/></svg>">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/fonts.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  <script>document.documentElement.classList.add('js')</script>
+  <script>
+  document.documentElement.classList.add('js');
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
 </head>
 <body>
 {% set ep = request.endpoint or '' %}
@@ -25,6 +28,7 @@
         <a href="{{ url_for('simple_list', table='authors') }}" class="{{ 'on' if request.path.startswith('/authors') }}">ผู้แต่ง</a>
         <a href="{{ url_for('simple_list', table='categories') }}" class="{{ 'on' if request.path.startswith('/categories') }}">หมวดหมู่</a>
         <a class="nav-cta" href="{{ url_for('loan_new') }}">ยืมหนังสือ</a>
+        <button class="theme-btn" id="themeBtn" type="button" aria-label="สลับธีมสว่างและธีมสีดำ" title="สลับธีม"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-width="1.6"/><path class="half" d="M12 4a8 8 0 0 1 0 16z"/></svg></button>
       </div>
     </nav>
     <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mainNav">เมนู</button>
@@ -67,6 +71,10 @@
     h.classList.toggle('hide', y > last && y > 140 && !h.classList.contains('open'));
     h.classList.toggle('solid', y > 8); last = y;
   }, { passive: true });
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var d = document.documentElement, next = d.dataset.theme === 'dark' ? 'light' : 'dark';
+    d.dataset.theme = next; try { localStorage.setItem('theme', next); } catch (e) {}
+  });
   var b = document.getElementById('menuBtn');
   b.addEventListener('click', function () { var o = h.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
   // ค่อยๆ ปรากฏเมื่อเลื่อนมาถึง
