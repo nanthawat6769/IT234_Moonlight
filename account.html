@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status %}
+{% block title %}บัญชีของฉัน{% endblock %}
+{% block content %}
+{% set lv = level_info(reads) %}
+<section class="page-head"><div class="wrap">
+  <div class="profile">
+    {% if user.role == 'member' %}<span class="lvl" style="min-width:76px;height:76px;font-size:1.8rem">{{ lv.level }}</span>{% endif %}
+    <div><h1>{{ user.full_name }}</h1>
+      <p>{{ status(user.role) }} &nbsp;รหัส {{ user.student_code }}, คณะ{{ user.faculty }}{% if user.role == 'member' %}, {{ lv.title }} ({{ lv.xp }} XP){% endif %}</p></div>
+  </div>
+</div></section>
+<div class="wrap page-body two">
+  <div>
+    <h2 class="sub-h">เปลี่ยนรหัสผ่าน</h2>
+    <form class="form-card" method="post">
+      <div class="form-grid one">
+        <div><label for="old_password">รหัสผ่านเดิม</label><input id="old_password" name="old_password" type="password" required autocomplete="current-password"></div>
+        <div><label for="password">รหัสผ่านใหม่</label><input id="password" name="password" type="password" minlength="8" required autocomplete="new-password"></div>
+        <div><label for="password2">ยืนยันรหัสผ่านใหม่</label><input id="password2" name="password2" type="password" minlength="8" required autocomplete="new-password"></div>
+      </div>
+      <div class="form-actions"><button class="btn" type="submit">บันทึกรหัสผ่านใหม่</button></div>
+    </form>
+  </div>
+  <div>
+    <h2 class="sub-h">การยืมล่าสุด</h2>
+    {% if mine %}
+    <ul class="rows">{% for l in mine %}<li><div><b>{{ l.title }}</b><small>ยืม {{ l.loan_date | thdate }}, ครบกำหนด {{ l.due_date | thdate }}</small></div>{{ status(l.status) }}</li>{% endfor %}</ul>
+    <p style="margin-top:16px"><a class="link" href="{{ url_for('loans') }}">ดูทั้งหมด</a></p>
+    {% else %}<p class="meta">ยังไม่เคยยืมหนังสือ <a class="link" href="{{ url_for('books') }}">เลือกเล่มแรก</a></p>{% endif %}
+  </div>
+</div>
+{% endblock %}

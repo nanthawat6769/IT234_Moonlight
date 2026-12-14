@@ -1,0 +1,19 @@
+{% macro hp(avail, total) -%}
+{%- set pct = ((avail / total) * 100) | round | int if total else 0 -%}
+<div class="hp {{ 'hp-low' if avail == 0 else ('hp-mid' if pct <= 40 else '') }}" role="img" aria-label="เหลือ {{ avail }} จาก {{ total }} เล่ม"><i style="--w:{{ pct }}%"></i></div>
+{%- endmacro %}
+
+{# ปกหนังสือ: ใช้รูปที่แอดมินใส่ หรือปกนามธรรมที่ระบบสร้างเอง (ไม่มีลิขสิทธิ์) #}
+{% macro cover(title, color, size='', book_id=None, cover_url=None) -%}
+<div class="cover {{ size }}" style="--c:{{ color }}{% if book_id %};background-image:url('{{ cover_src(book_id, cover_url) }}'){% endif %}" aria-hidden="true"><span>{{ title }}</span><i></i></div>
+{%- endmacro %}
+
+{% macro status(s) -%}
+<span class="chip {{ s }}">{{ {'borrowed':'กำลังยืม','overdue':'เกินกำหนด','returned':'คืนแล้ว','active':'ใช้งานปกติ','suspended':'ระงับสิทธิ์','admin':'แอดมิน','member':'สมาชิก'}[s] }}</span>
+{%- endmacro %}
+
+{% macro delete_form(url, what) -%}
+<form method="post" action="{{ url }}" onsubmit="return confirm('ยืนยันการลบ {{ what | e }} ?')" style="display:inline">
+  <button class="btn btn-danger btn-sm" type="submit">ลบ</button>
+</form>
+{%- endmacro %}
