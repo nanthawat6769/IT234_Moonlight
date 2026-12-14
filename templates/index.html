@@ -14,7 +14,7 @@
   </div>
   <div class="hero-foot">
     <p>ค้นหา ยืม และคืนหนังสือได้ในที่เดียว ข้อมูลทุกอย่างเชื่อมถึงกันผ่านฐานข้อมูลเชิงสัมพันธ์</p>
-    <a class="btn" href="{{ url_for('loan_new') }}">เริ่มยืมหนังสือ</a>
+    {% if me %}<a class="btn" href="{{ url_for('loan_new') }}">เริ่มยืมหนังสือ</a>{% else %}<span class="hero-btns"><a class="btn" href="{{ url_for('register') }}">สมัครสมาชิก</a><a class="btn btn-soft" href="{{ url_for('login') }}">เข้าสู่ระบบ</a></span>{% endif %}
   </div>
 </section>
 
@@ -22,8 +22,7 @@
 <section class="wrap rv">
   <div class="slider" id="slider" tabindex="0" aria-roledescription="carousel" aria-label="หนังสือยอดนิยม">
     {% for b in top_books %}
-    <article class="slide {{ 'on' if loop.first }}" style="--c:{{ b.color }}" aria-hidden="{{ 'false' if loop.first else 'true' }}">
-      <div class="s-rings" aria-hidden="true"></div>
+    <article class="slide {{ 'on' if loop.first }}" style="--c:{{ b.color }};background-image:url('{{ cover_src(b.book_id, b.cover_url) }}')" aria-hidden="{{ 'false' if loop.first else 'true' }}">
       <div class="s-info">
         <span class="s-tag">{{ b.zone_name }}</span>
         <h2>{{ b.title }}</h2>
@@ -79,7 +78,7 @@
   <div class="cards">
     {% for b in top_books[:4] %}
     <article class="pcard rv">
-      <a class="pc-tile" style="--c:{{ b.color }}" href="{{ url_for('books', q=b.title) }}"><span>{{ b.title }}</span></a>
+      <a class="pc-tile" style="--c:{{ b.color }};background-image:url('{{ cover_src(b.book_id, b.cover_url) }}')" href="{{ url_for('books', q=b.title) }}"><span>{{ b.title }}</span></a>
       <h4>{{ b.title }}</h4>
       <p>{{ b.author_name }}</p>
       <p class="meta">ถูกยืม {{ b.times }} ครั้ง, เหลือ {{ b.available_copies }}/{{ b.total_copies }} เล่ม</p>
@@ -106,8 +105,9 @@
   </ol>
 </section>
 
-<!-- ============ LIVE ============ -->
+<!-- ============ LIVE (ขึ้นกับสิทธิ์ผู้ใช้) ============ -->
 <section class="wrap block">
+  {% if is_admin %}
   <div class="live">
     <div class="rv">
       <div class="sec-head"><h2>ต้องตามคืน</h2></div>
@@ -137,6 +137,30 @@
       <tbody>{% for l in recent %}<tr><td>{{ l.title }}<span class="sub">{{ l.author_name }}</span></td><td>{{ l.full_name }}</td><td>{{ l.loan_date | thdate }}</td><td>{{ status(l.status) }}</td></tr>{% endfor %}</tbody>
     </table></div>
   </div>
+  {% elif me %}
+  <div class="live">
+    <div class="rv">
+      <div class="sec-head"><h2>หนังสือที่ฉันยืมอยู่</h2><a class="link" href="{{ url_for('loans') }}">ดูทั้งหมด</a></div>
+      {% if mine %}
+      <ul class="rows">{% for l in mine %}<li><div><b>{{ l.title }}</b><small>ครบกำหนด {{ l.due_date | thdate }}</small></div>{{ status(l.status) }}</li>{% endfor %}</ul>
+      {% else %}<p class="meta">ตอนนี้ไม่มีหนังสือที่ค้างอยู่ <a class="link" href="{{ url_for('books') }}">เลือกอ่านเล่มใหม่</a></p>{% endif %}
+    </div>
+    <div class="rv">
+      <div class="sec-head"><h2>นักอ่านอันดับต้น</h2></div>
+      <ul class="rows">
+        {% for r in readers %}{% set lv = level_info(r.reads) %}
+        <li><div><b>{{ r.full_name }}</b><small>{{ lv.title }}</small></div><span class="lv">LV {{ lv.level }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% else %}
+  <div class="join rv">
+    <h2>เข้าร่วมห้องสมุดธารอักษร</h2>
+    <p>สมัครสมาชิกเพื่อยืมหนังสือ ดูประวัติการยืมของตัวเอง และสะสมเลเวลนักอ่าน</p>
+    <a class="btn" href="{{ url_for('register') }}">สมัครสมาชิก</a> <a class="btn btn-soft" href="{{ url_for('login') }}">เข้าสู่ระบบ</a>
+  </div>
+  {% endif %}
 </section>
 
 <!-- ============ QUIZ ============ -->

@@ -28,6 +28,9 @@
       <div><label for="total_copies">จำนวนเล่มทั้งหมด <span class="req">*</span></label>
         <input id="total_copies" name="total_copies" type="number" min="1" required value="{{ book.total_copies }}">
         {% if mode == 'edit' %}<div class="hint">ตอนนี้มี {{ active }} เล่มที่กำลังถูกยืม ระบบจะคำนวณเล่มว่างให้เอง</div>{% endif %}</div>
+      <div class="full"><label for="cover_url">ลิงก์รูปปก (ไม่บังคับ)</label>
+        <input id="cover_url" name="cover_url" type="url" value="{{ book.cover_url or '' }}" placeholder="https://...">
+        <div class="hint">เว้นว่างไว้ ระบบจะสร้างปกนามธรรมให้ (ไม่มีลิขสิทธิ์) ใส่ลิงก์เฉพาะรูปที่คุณมีสิทธิ์ใช้งาน</div></div>
       <div><label for="shelf_code">รหัสชั้นวาง</label>
         <input id="shelf_code" name="shelf_code" value="{{ book.shelf_code or '' }}" placeholder="เช่น F-01">
         <div class="hint">เว้นว่างได้ (เก็บเป็น NULL)</div></div>

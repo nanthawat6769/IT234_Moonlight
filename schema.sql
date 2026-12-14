@@ -40,21 +40,26 @@ CREATE TABLE books (
     total_copies      INTEGER NOT NULL DEFAULT 1 CHECK (total_copies >= 1),
     available_copies  INTEGER NOT NULL DEFAULT 1,
     shelf_code        TEXT,                           -- NULL ได้ (ยังไม่จัดชั้น)
+    cover_url         TEXT,                           -- NULL ได้ (ลิงก์รูปปกที่แอดมินใส่เอง ถ้าว่างระบบสร้างปกให้)
     CHECK (available_copies >= 0 AND available_copies <= total_copies),
     FOREIGN KEY (author_id)   REFERENCES authors(author_id)       ON UPDATE CASCADE ON DELETE RESTRICT,
     FOREIGN KEY (category_id) REFERENCES categories(category_id)  ON UPDATE CASCADE ON DELETE RESTRICT
 );
 
--- 4) สมาชิก (นักศึกษาที่ยืมหนังสือ)
+-- 4) สมาชิก (นักศึกษา) และบัญชีผู้ใช้ (สมาชิกทั่วไป / แอดมิน)
 CREATE TABLE members (
-    member_id     INTEGER PRIMARY KEY AUTOINCREMENT,
-    student_code  TEXT NOT NULL UNIQUE,
-    full_name     TEXT NOT NULL,
-    faculty       TEXT NOT NULL,
-    email         TEXT UNIQUE,                        -- NULL ได้ (UNIQUE ยอมให้ NULL หลายแถว)
-    phone         TEXT,
-    joined_date   TEXT NOT NULL DEFAULT (date('now')),
-    status        TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'suspended'))
+    member_id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_code   TEXT NOT NULL UNIQUE,              -- ใช้เป็นชื่อผู้ใช้ตอนเข้าสู่ระบบ
+    first_name     TEXT NOT NULL,
+    last_name      TEXT NOT NULL,
+    full_name      TEXT GENERATED ALWAYS AS (first_name || ' ' || last_name) VIRTUAL,  -- คำนวณจากชื่อ+นามสกุล
+    faculty        TEXT NOT NULL,
+    email          TEXT UNIQUE,                       -- NULL ได้ (UNIQUE ยอมให้ NULL หลายแถว)
+    phone          TEXT,
+    joined_date    TEXT NOT NULL DEFAULT (date('now')),
+    status         TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'suspended')),
+    role           TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('member', 'admin')),
+    password_hash  TEXT                               -- เก็บเฉพาะค่าแฮช NULL = ยังไม่เปิดให้ล็อกอิน
 );
 
 -- 5) รายการยืม-คืน  (ตารางเชื่อม M:N ระหว่าง members กับ books)

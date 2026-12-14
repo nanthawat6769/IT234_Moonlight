@@ -23,16 +23,21 @@ Table books {
   total_copies integer [not null, default: 1]
   available_copies integer [not null, default: 1]
   shelf_code text
+  cover_url text
 }
 Table members {
   member_id integer [pk, increment]
   student_code text [not null, unique]
-  full_name text [not null]
+  first_name text [not null]
+  last_name text [not null]
+  full_name text [note: 'generated: first_name + last_name']
   faculty text [not null]
   email text [unique]
   phone text
   joined_date text [not null]
   status text [not null, default: 'active']
+  role text [not null, default: 'member']
+  password_hash text
 }
 Table loans {
   loan_id integer [pk, increment]

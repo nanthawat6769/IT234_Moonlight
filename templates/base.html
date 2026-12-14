@@ -21,13 +21,20 @@
     <nav class="nav" id="mainNav" aria-label="เมนูหลัก">
       <div class="nav-primary">
         <a href="{{ url_for('books') }}" class="{{ 'on' if ep.startswith('book') }}">หนังสือ</a>
-        <a href="{{ url_for('loans') }}" class="{{ 'on' if ep.startswith('loan') }}">ยืม-คืน</a>
-        <a href="{{ url_for('members') }}" class="{{ 'on' if ep.startswith('member') }}">สมาชิก</a>
+        {% if me %}<a href="{{ url_for('loans') }}" class="{{ 'on' if ep.startswith('loan') }}">{{ 'ยืม-คืน' if is_admin else 'รายการยืมของฉัน' }}</a>{% endif %}
+        {% if is_admin %}<a href="{{ url_for('members') }}" class="{{ 'on' if ep.startswith('member') }}">สมาชิก</a>{% endif %}
       </div>
       <div class="nav-secondary">
         <a href="{{ url_for('simple_list', table='authors') }}" class="{{ 'on' if request.path.startswith('/authors') }}">ผู้แต่ง</a>
         <a href="{{ url_for('simple_list', table='categories') }}" class="{{ 'on' if request.path.startswith('/categories') }}">หมวดหมู่</a>
-        <a class="nav-cta" href="{{ url_for('loan_new') }}">ยืมหนังสือ</a>
+        {% if me %}
+          <a href="{{ url_for('account') }}" class="who {{ 'on' if ep == 'account' }}">{{ me.first_name }}{% if is_admin %}<em>แอดมิน</em>{% endif %}</a>
+          <form method="post" action="{{ url_for('logout') }}" class="logout"><button type="submit" class="linkbtn">ออกจากระบบ</button></form>
+          <a class="nav-cta" href="{{ url_for('loan_new') }}">ยืมหนังสือ</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="{{ 'on' if ep == 'login' }}">เข้าสู่ระบบ</a>
+          <a class="nav-cta" href="{{ url_for('register') }}">สมัครสมาชิก</a>
+        {% endif %}
         <button class="theme-btn" id="themeBtn" type="button" aria-label="สลับธีมสว่างและธีมสีดำ" title="สลับธีม"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-width="1.6"/><path class="half" d="M12 4a8 8 0 0 1 0 16z"/></svg></button>
       </div>
     </nav>
@@ -37,8 +44,8 @@
   <div class="preview" aria-hidden="true">
     <div class="wrap">
       <a href="{{ url_for('books') }}"><span class="pv-tile t1"></span><b>{{ nav_n.books }}</b><small>ชื่อเรื่องในคลัง</small></a>
-      <a href="{{ url_for('loans') }}"><span class="pv-tile t2"></span><b>{{ nav_n.borrowed }}</b><small>กำลังถูกยืม</small></a>
-      <a href="{{ url_for('members') }}"><span class="pv-tile t3"></span><b>{{ nav_n.members }}</b><small>สมาชิกทั้งหมด</small></a>
+      <a href="{{ url_for('loans') if me else url_for('login') }}"><span class="pv-tile t2"></span><b>{{ nav_n.borrowed }}</b><small>กำลังถูกยืม</small></a>
+      <a href="{{ url_for('members') if is_admin else url_for('register') }}"><span class="pv-tile t3"></span><b>{{ nav_n.members }}</b><small>สมาชิกทั้งหมด</small></a>
     </div>
   </div>
   {% endif %}
@@ -54,7 +61,7 @@
   <div class="wrap">
     <div class="f-big">ห้องสมุด<br>ธารอักษร</div>
     <div class="f-cols">
-      <div><h4>เมนู</h4><a href="{{ url_for('books') }}">หนังสือ</a><a href="{{ url_for('loans') }}">ยืม-คืน</a><a href="{{ url_for('members') }}">สมาชิก</a></div>
+      <div><h4>เมนู</h4><a href="{{ url_for('books') }}">หนังสือ</a>{% if me %}<a href="{{ url_for('loans') }}">ยืม-คืน</a>{% endif %}{% if is_admin %}<a href="{{ url_for('members') }}">สมาชิก</a>{% endif %}</div>
       <div><h4>ข้อมูล</h4><a href="{{ url_for('simple_list', table='authors') }}">ผู้แต่ง</a><a href="{{ url_for('simple_list', table='categories') }}">หมวดหมู่</a></div>
       <div><h4>โครงงาน</h4><span>IT234 Introduction to Database</span><span>Flask + SQLite, 5 ตาราง</span></div>
     </div>

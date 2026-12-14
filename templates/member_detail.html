@@ -11,7 +11,7 @@
       <p>{{ lv.title }}, คณะ{{ member.faculty }}, รหัส {{ member.student_code }}</p>
       <div class="xp" aria-label="XP"><i style="--w:{{ [lv.xp % 100 if lv.xp % 100 else 8, 100] | min }}%"></i></div>
     </div>
-    <a class="btn btn-gold btn-sm" style="margin-left:auto" href="{{ url_for('loan_new', member_id=member.member_id) }}">ยืมหนังสือให้สมาชิกคนนี้</a>
+    {% if is_admin %}<a class="btn btn-sm" style="margin-left:auto" href="{{ url_for('loan_new', member_id=member.member_id) }}">ยืมหนังสือให้สมาชิกคนนี้</a>{% endif %}
   </div>
 </div></section>
 <div class="wrap page-body">
@@ -29,6 +29,6 @@
       </tbody>
     </table>
   </div>
-  <p style="margin-top:16px"><a class="btn btn-soft btn-sm" href="{{ url_for('members') }}">กลับไปรายชื่อสมาชิก</a></p>
+  <p style="margin-top:16px">{% if is_admin %}<a class="btn btn-soft btn-sm" href="{{ url_for('members') }}">กลับไปรายชื่อสมาชิก</a>{% else %}<a class="btn btn-soft btn-sm" href="{{ url_for('books') }}">เลือกหนังสือเพิ่ม</a>{% endif %}</p>
 </div>
 {% endblock %}

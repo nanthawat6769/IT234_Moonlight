@@ -2,12 +2,14 @@
 init_db.py  -  สร้างฐานข้อมูล database.db และเพิ่มข้อมูลจำลอง (Mock Data)
 รันด้วยคำสั่ง:  python init_db.py
 
-ข้อมูลที่เพิ่ม:  categories 10 | authors 25 | books 34 | members 20 | loans 40  = 129 records
+ข้อมูลที่เพิ่ม:  categories 10 | authors 25 | books 34 | members 21 (สมาชิก 20 + แอดมิน 1) | loans 40  = 130 records
 """
 import os
 import random
 import sqlite3
 from datetime import date, timedelta
+
+from werkzeug.security import generate_password_hash
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "database.db")
@@ -127,6 +129,26 @@ SUSPENDED_INDEX = 16  # สมาชิกคนที่ 17 ถูกระง�
 
 TODAY = date(2026, 12, 12)
 
+# บัญชีสำหรับทดสอบ (เปลี่ยนรหัสผ่านได้ที่หน้า "บัญชีของฉัน" หรือกำหนดผ่านตัวแปรแวดล้อม ADMIN_PASSWORD)
+ADMIN_CODE = "admin"
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "Admin@2569")
+DEMO_CODE = "68130001"                 # สมาชิกตัวอย่างสำหรับทดลองล็อกอินแบบสมาชิกทั่วไป
+DEMO_PASSWORD = "Member@2569"
+
+
+def hash_pw(pw):
+    return generate_password_hash(pw, method="pbkdf2:sha256")
+
+
+def ensure_accounts(con):
+    """สร้างบัญชีแอดมิน (ถ้ายังไม่มี) และตั้งรหัสผ่านให้สมาชิกตัวอย่าง"""
+    if not con.execute("SELECT 1 FROM members WHERE role = 'admin'").fetchone():
+        con.execute(
+            "INSERT INTO members (student_code, first_name, last_name, faculty, role, password_hash)"
+            " VALUES (?,?,?,?,?,?)", (ADMIN_CODE, "ผู้ดูแล", "ระบบ", "ห้องสมุด", "admin", hash_pw(ADMIN_PASSWORD)))
+    con.execute("UPDATE members SET password_hash = ? WHERE student_code = ? AND password_hash IS NULL",
+                (hash_pw(DEMO_PASSWORD), DEMO_CODE))
+
 
 def build_loans(rng, n_books, n_members, copies):
     """สุ่มรายการยืม 40 รายการ: คืนแล้ว 28 + ยังไม่คืน 12 (เกินกำหนด 6)"""
@@ -192,19 +214,22 @@ def build(db_path=DB_PATH, verbose=False):
         copies.append(total)
 
     for i, (name, fac, has_email, phone) in enumerate(MEMBERS, start=1):
+        first, _, last = name.partition(" ")
         code = f"6813{i:04d}"
         email = f"s{code}@student.example.ac.th" if has_email else None
         joined = (date(2026, 6, 1) + timedelta(days=rng.randint(0, 75))).isoformat()
         status = "suspended" if i - 1 == SUSPENDED_INDEX else "active"
         con.execute(
-            "INSERT INTO members (student_code, full_name, faculty, email, phone, joined_date, status)"
-            " VALUES (?,?,?,?,?,?,?)", (code, name, FACULTIES[fac], email, phone, joined, status))
+            "INSERT INTO members (student_code, first_name, last_name, faculty, email, phone, joined_date, status)"
+            " VALUES (?,?,?,?,?,?,?,?)", (code, first, last, FACULTIES[fac], email, phone, joined, status))
 
     for b, m, ld, due, rd, fine, note in build_loans(rng, len(BOOKS), len(MEMBERS), copies):
         con.execute(
             "INSERT INTO loans (book_id, member_id, loan_date, due_date, return_date, fine_amount, note)"
             " VALUES (?,?,?,?,?,?,?)",
             (b, m, ld.isoformat(), due.isoformat(), rd.isoformat() if rd else None, fine, note))
+
+    ensure_accounts(con)
 
     # ปรับจำนวนเล่มที่ว่างให้ตรงกับรายการที่ยังไม่คืน
     con.execute("""

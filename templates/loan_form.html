@@ -2,8 +2,8 @@
 {% block title %}บันทึกการยืม{% endblock %}
 {% block content %}
 <section class="page-head"><div class="wrap">
-  <h1>บันทึกการยืมหนังสือ</h1>
-  <p>เลือกหนังสือที่ยังมีเล่มว่าง และสมาชิกที่ใช้งานปกติ ระบบจะลดจำนวนเล่มว่างให้อัตโนมัติ</p>
+  <h1>{{ 'บันทึกการยืมหนังสือ' if admin else 'ยืมหนังสือ' }}</h1>
+  <p>{{ 'เลือกหนังสือที่ยังมีเล่มว่าง และสมาชิกที่ใช้งานปกติ ระบบจะลดจำนวนเล่มว่างให้อัตโนมัติ' if admin else 'เลือกหนังสือที่ต้องการ ยืมได้ ' ~ LOAN_DAYS ~ ' วัน คืนที่เคาน์เตอร์ห้องสมุด' }}</p>
 </div></section>
 <div class="wrap page-body">
   <form class="form-card" method="post">
@@ -13,13 +13,13 @@
           <option value="">เลือกหนังสือ</option>
           {% for b in books %}<option value="{{ b.book_id }}" {{ 'selected' if form.book_id == b.book_id }}>{{ b.title }} ({{ b.author_name }}) เหลือ {{ b.available_copies }} เล่ม</option>{% endfor %}
         </select></div>
-      <div class="full"><label for="member_id">สมาชิก <span class="req">*</span></label>
+      {% if admin %}<div class="full"><label for="member_id">สมาชิก <span class="req">*</span></label>
         <select id="member_id" name="member_id" required>
           <option value="">เลือกสมาชิก</option>
           {% for m in members %}<option value="{{ m.member_id }}" {{ 'selected' if form.member_id == m.member_id }}>{{ m.student_code }} {{ m.full_name }}</option>{% endfor %}
-        </select></div>
-      <div><label for="due_date">วันครบกำหนดคืน <span class="req">*</span></label>
-        <input id="due_date" name="due_date" type="date" required value="{{ form.due_date }}"><div class="hint">ค่าเริ่มต้น {{ LOAN_DAYS }} วันนับจากวันนี้</div></div>
+        </select></div>{% else %}<div class="full"><label>ผู้ยืม</label><p class="static">{{ me.full_name }} ({{ me.student_code }})</p></div>{% endif %}
+      {% if admin %}<div><label for="due_date">วันครบกำหนดคืน <span class="req">*</span></label>
+        <input id="due_date" name="due_date" type="date" required value="{{ form.due_date }}"><div class="hint">ค่าเริ่มต้น {{ LOAN_DAYS }} วันนับจากวันนี้</div></div>{% else %}<div><label>วันครบกำหนดคืน</label><p class="static">{{ form.due_date | thdate }} ({{ LOAN_DAYS }} วัน)</p></div>{% endif %}
       <div><label for="note">หมายเหตุ</label>
         <input id="note" name="note" value="{{ form.note }}" placeholder="ไม่บังคับ"></div>
     </div>

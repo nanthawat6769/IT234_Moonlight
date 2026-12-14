@@ -4,47 +4,95 @@
 {% block content %}
 <section class="page-head"><div class="wrap">
   <h1>คลังหนังสือ</h1>
-  <p>ค้นหาหนังสือจากชื่อ ผู้แต่ง หรือ ISBN เส้นบางใต้ชื่อเรื่องบอกจำนวนเล่มที่ยังว่างให้ยืม</p>
+  <p>พิมพ์ชื่อหนังสือ ผู้แต่ง หรือ ISBN ระบบแนะนำรายการที่ตรงและใกล้เคียงทันที เส้นบางใต้ชื่อเรื่องบอกจำนวนเล่มที่ยังว่าง</p>
 </div></section>
 
 <div class="wrap page-body">
-  <form class="toolbar" method="get">
-    <input type="search" name="q" value="{{ q }}" placeholder="ค้นหาชื่อหนังสือ ผู้แต่ง หรือ ISBN" aria-label="ค้นหา">
-    <select name="category" aria-label="หมวดหมู่">
+  <form class="toolbar" method="get" id="bookFilter">
+    <div class="suggest">
+      <input type="search" name="q" id="bq" value="{{ q }}" placeholder="ค้นหาชื่อหนังสือ ผู้แต่ง หรือ ISBN" aria-label="ค้นหา" autocomplete="off">
+      <ul class="sugg" id="sugg" role="listbox" hidden></ul>
+    </div>
+    <select name="category" aria-label="หมวดหมู่" onchange="this.form.submit()">
       <option value="">ทุกหมวดหมู่</option>
       {% for c in categories %}<option value="{{ c.category_id }}" {{ 'selected' if cat == c.category_id }}>{{ c.name }}</option>{% endfor %}
     </select>
-    <label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:400;font-family:var(--f-body)"><input type="checkbox" name="free" value="1" style="width:auto" {{ 'checked' if only_free }}> เฉพาะเล่มที่ว่าง</label>
-    <button class="btn btn-green btn-sm" type="submit">ค้นหา</button>
-    <a class="btn btn-gold btn-sm" href="{{ url_for('book_new') }}">เพิ่มหนังสือ</a>
+    <label class="check"><input type="checkbox" name="free" value="1" {{ 'checked' if only_free }} onchange="this.form.submit()"> เฉพาะเล่มที่ว่าง</label>
+    <button class="btn btn-sm" type="submit">ค้นหา</button>
+    {% if is_admin %}<a class="btn btn-soft btn-sm" href="{{ url_for('book_new') }}">เพิ่มหนังสือ</a>{% endif %}
   </form>
+  {% if note %}<p class="meta" style="margin-bottom:20px">{{ note }}</p>{% endif %}
 
   {% if books %}
-  <div class="books">
+  <p class="meta" id="countLine">พบ {{ books | length }} เล่ม</p>
+  <div class="books" id="bookGrid">
     {% for b in books %}
-    <article class="book">
-      {{ cover(b.title, b.color, 'big') }}
+    <article class="book" data-search="{{ (b.title ~ ' ' ~ b.author_name ~ ' ' ~ b.isbn) | lower }}">
+      <a href="{{ url_for('loan_new', book_id=b.book_id) }}" tabindex="-1" aria-hidden="true" class="cover-link">{{ cover(b.title, b.color, 'big', b.book_id, b.cover_url) }}</a>
       <div>
-        <span class="chip zone" style="--zc:{{ b.color }}">{{ b.zone_name }}</span>
-        <h3 style="margin-top:6px">{{ b.title }}</h3>
+        <span class="chip zone" style="--zc:{{ b.color }}">{{ b.category_name }}</span>
+        <h3>{{ b.title }}</h3>
         <div class="by">{{ b.author_name }}{% if b.publish_year %}, {{ b.publish_year }}{% endif %}</div>
         <div class="hpline"><span>เหลือ {{ b.available_copies }}/{{ b.total_copies }} เล่ม</span><span>ชั้น {{ b.shelf_code or 'ยังไม่ระบุ' }}</span></div>
         {{ hp(b.available_copies, b.total_copies) }}
       </div>
       <div class="foot">
         {% if b.available_copies > 0 %}
-          <a class="btn btn-green btn-sm" href="{{ url_for('loan_new', book_id=b.book_id) }}">ยืมเล่มนี้</a>
+          {% if me %}<a class="btn btn-sm" href="{{ url_for('loan_new', book_id=b.book_id) }}">ยืมเล่มนี้</a>
+          {% else %}<a class="btn btn-sm" href="{{ url_for('login', next=url_for('loan_new', book_id=b.book_id)) }}">เข้าสู่ระบบเพื่อยืม</a>{% endif %}
         {% else %}<span class="chip overdue">ถูกยืมครบแล้ว</span>{% endif %}
-        <span class="actions-cell">
+        {% if is_admin %}<span class="actions-cell">
           <a class="btn btn-soft btn-sm" href="{{ url_for('book_edit', book_id=b.book_id) }}">แก้ไข</a>
           {{ delete_form(url_for('book_delete', book_id=b.book_id), b.title) }}
-        </span>
+        </span>{% endif %}
       </div>
     </article>
     {% endfor %}
   </div>
+  <div class="card-empty" id="noMatch" hidden>ไม่มีเล่มที่ตรงกับที่พิมพ์ในหน้านี้ ดูรายการแนะนำใต้ช่องค้นหา หรือกด Enter เพื่อค้นหาทั้งคลัง</div>
   {% else %}
-  <div class="card empty">ไม่พบหนังสือที่ตรงกับการค้นหา ลองเปลี่ยนคำค้นหรือเพิ่มหนังสือเล่มใหม่</div>
+  <div class="card-empty">ไม่พบหนังสือที่ตรงกับการค้นหา ลองเปลี่ยนคำค้นหรือปิดตัวกรอง</div>
   {% endif %}
 </div>
+
+<script>
+(function () {
+  var input = document.getElementById('bq'), box = document.getElementById('sugg'), grid = document.getElementById('bookGrid');
+  var cards = grid ? Array.prototype.slice.call(grid.querySelectorAll('.book')) : [], timer, idx = -1, items = [];
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  // กรองการ์ดในหน้านี้ทันทีที่พิมพ์
+  function liveFilter() {
+    var q = input.value.trim().toLowerCase(), shown = 0;
+    cards.forEach(function (c) { var ok = !q || c.dataset.search.indexOf(q) > -1; c.hidden = !ok; if (ok) shown++; });
+    var n = document.getElementById('noMatch'), cl = document.getElementById('countLine');
+    if (n) n.hidden = shown > 0; if (cl) cl.textContent = 'พบ ' + shown + ' เล่ม';
+  }
+  // รายการแนะนำ (รวมชื่อที่ใกล้เคียงเผื่อพิมพ์ผิด) จาก /api/search
+  function suggest() {
+    var q = input.value.trim(); idx = -1;
+    if (!q) { box.hidden = true; return; }
+    fetch('{{ url_for("api_search") }}?q=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (list) {
+      items = list;
+      if (!list.length) { box.innerHTML = '<li class="none">ไม่พบหนังสือที่ใกล้เคียง</li>'; box.hidden = false; return; }
+      box.innerHTML = list.map(function (b, i) {
+        return '<li role="option" data-i="' + i + '"><img src="' + esc(b.cover) + '" alt=""><span><b>' + esc(b.title) + '</b><small>' + esc(b.author) +
+               ' · ' + (b.avail > 0 ? 'เหลือ ' + b.avail + ' เล่ม' : 'ถูกยืมครบแล้ว') + '</small></span></li>'; }).join('');
+      box.hidden = false;
+    });
+  }
+  function go(i) { window.location = '{{ url_for("books") }}?q=' + encodeURIComponent(items[i].title); }
+  input.addEventListener('input', function () { liveFilter(); clearTimeout(timer); timer = setTimeout(suggest, 140); });
+  input.addEventListener('keydown', function (e) {
+    var lis = box.querySelectorAll('li[data-i]');
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!lis.length) return;
+      idx = (idx + (e.key === 'ArrowDown' ? 1 : -1) + lis.length) % lis.length;
+      lis.forEach(function (l, k) { l.classList.toggle('on', k === idx); }); }
+    else if (e.key === 'Enter' && idx > -1) { e.preventDefault(); go(idx); }
+    else if (e.key === 'Escape') { box.hidden = true; }
+  });
+  box.addEventListener('mousedown', function (e) { var li = e.target.closest('li[data-i]'); if (li) go(+li.dataset.i); });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.suggest')) box.hidden = true; });
+  input.addEventListener('focus', function () { if (input.value.trim()) suggest(); });
+})();
+</script>
 {% endblock %}

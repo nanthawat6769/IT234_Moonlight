@@ -12,9 +12,11 @@
         <input id="student_code" name="student_code" required value="{{ member.student_code or '' }}"></div>
       <div><label for="faculty">คณะ <span class="req">*</span></label>
         <input id="faculty" name="faculty" required list="faculties" value="{{ member.faculty or '' }}">
-        <datalist id="faculties"><option>เทคโนโลยีสารสนเทศ</option><option>บริหารธุรกิจ</option><option>วิศวกรรมศาสตร์</option><option>ศิลปศาสตร์</option><option>วิทยาศาสตร์</option></datalist></div>
-      <div class="full"><label for="full_name">ชื่อ-นามสกุล <span class="req">*</span></label>
-        <input id="full_name" name="full_name" required value="{{ member.full_name or '' }}"></div>
+        <datalist id="faculties">{% for f in faculties %}<option>{{ f }}</option>{% endfor %}</datalist></div>
+      <div><label for="first_name">ชื่อ <span class="req">*</span></label>
+        <input id="first_name" name="first_name" required value="{{ member.first_name or '' }}"></div>
+      <div><label for="last_name">นามสกุล <span class="req">*</span></label>
+        <input id="last_name" name="last_name" required value="{{ member.last_name or '' }}"></div>
       <div><label for="email">อีเมล</label>
         <input id="email" name="email" type="email" value="{{ member.email or '' }}"><div class="hint">เว้นว่างได้</div></div>
       <div><label for="phone">เบอร์โทร</label>
@@ -24,6 +26,14 @@
           <option value="active" {{ 'selected' if member.status == 'active' }}>ใช้งานปกติ</option>
           <option value="suspended" {{ 'selected' if member.status == 'suspended' }}>ระงับสิทธิ์</option>
         </select></div>
+      <div><label for="role">สิทธิ์การใช้งาน</label>
+        <select id="role" name="role">
+          <option value="member" {{ 'selected' if member.role != 'admin' }}>สมาชิกทั่วไป (ดูและยืมได้)</option>
+          <option value="admin" {{ 'selected' if member.role == 'admin' }}>แอดมิน (แก้ไขได้ทุกอย่าง)</option>
+        </select></div>
+      <div class="full"><label for="password">{{ 'ตั้งรหัสผ่าน' if mode == 'new' else 'รีเซ็ตรหัสผ่าน' }}</label>
+        <input id="password" name="password" type="password" minlength="8" autocomplete="new-password">
+        <div class="hint">{{ 'เว้นว่างได้ (ยังไม่เปิดให้ล็อกอิน)' if mode == 'new' else 'เว้นว่างถ้าไม่ต้องการเปลี่ยน' }} อย่างน้อย 8 ตัวอักษร</div></div>
     </div>
     <div class="form-actions">
       <button class="btn btn-green" type="submit">บันทึก</button>

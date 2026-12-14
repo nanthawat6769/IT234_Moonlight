@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}เข้าสู่ระบบ{% endblock %}
+{% block content %}
+<section class="page-head"><div class="wrap"><h1>เข้าสู่ระบบ</h1><p>ใช้รหัสนักศึกษาเป็นชื่อผู้ใช้ สมาชิกทั่วไปยืมหนังสือได้ ส่วนการแก้ไขข้อมูลเป็นสิทธิ์ของแอดมิน</p></div></section>
+<div class="wrap page-body">
+  <form class="form-card narrow" method="post">
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="form-grid one">
+      <div><label for="student_code">รหัสนักศึกษา</label><input id="student_code" name="student_code" required autofocus autocomplete="username"></div>
+      <div><label for="password">รหัสผ่าน</label><input id="password" name="password" type="password" required autocomplete="current-password"></div>
+    </div>
+    <div class="form-actions"><button class="btn" type="submit">เข้าสู่ระบบ</button><a class="btn btn-soft" href="{{ url_for('register') }}">สมัครสมาชิกใหม่</a></div>
+  </form>
+</div>
+{% endblock %}
